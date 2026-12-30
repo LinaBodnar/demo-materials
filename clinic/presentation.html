@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
+<title>ClinicCRM — презентація</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c221d; --bg2: #123129; --ink: #22283d; --paper: #f3f7f5;
+    --mint: #3bb394; --mint-l: #7be0b5; --mint-d: #1c5e50;
+    --muted: rgba(235,247,242,.66); --line: rgba(255,255,255,.1);
+    --tone: var(--mint-l);
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: #eef7f3; font-family: Manrope, system-ui, sans-serif; overflow: hidden; }
+  body { position: fixed; inset: 0; }
+  #stage { width: 1600px; height: 900px; position: absolute; transform-origin: center; flex: none;
+    background: radial-gradient(900px 600px at 78% 45%, rgba(59,179,148,.16), transparent 70%), linear-gradient(160deg, var(--bg2), var(--bg) 60%); overflow: hidden; }
+  h1, h2, h3 { font-family: Unbounded, Manrope, sans-serif; margin: 0; letter-spacing: -.01em; }
+
+  .slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s linear .5s; }
+  .slide.on { opacity: 1; visibility: visible; transition: opacity .5s var(--ease); }
+
+  /* text panel */
+  .panel { position: absolute; left: 80px; top: 78px; width: 470px; bottom: 120px; display: flex; flex-direction: column; }
+  .chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; border-radius: 99px; background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--tone); font-weight: 700; font-size: 15px; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 25%, transparent); }
+  .panel h2 { font-size: 38px; line-height: 1.12; margin: 20px 0 14px; }
+  .panel .lead { color: var(--muted); font-size: 18px; line-height: 1.5; margin: 0 0 22px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+  .steps li { position: relative; padding: 11px 14px 11px 50px; border-radius: 14px; cursor: pointer; transition: background .4s var(--ease), opacity .4s; opacity: .5; }
+  .steps li:hover { opacity: .8; }
+  .steps li b { display: block; font-size: 17px; font-weight: 700; }
+  .steps li span { display: block; color: var(--muted); font-size: 15.5px; line-height: 1.5; max-height: 0; overflow: hidden; transition: max-height .5s var(--ease), margin .5s var(--ease); }
+  .steps li::before { content: attr(data-n); position: absolute; left: 12px; top: 10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: var(--line); color: #fff; transition: background .4s, color .4s; }
+  .steps li.done { opacity: .62; }
+  .steps li.done::before { content: "✓"; background: color-mix(in srgb, var(--tone) 30%, transparent); color: var(--tone); }
+  .steps li.cur { opacity: 1; background: rgba(255,255,255,.06); }
+  .steps li.cur::before { background: var(--tone); color: #0c221d; }
+  .steps li.cur span { max-height: 160px; margin-top: 5px; }
+
+  /* devices */
+  .devices { position: absolute; left: 600px; right: 40px; top: 60px; bottom: 110px; perspective: 1800px; }
+  .laptop { position: absolute; transition: transform .8s var(--ease), opacity .6s, filter .6s; transform-origin: 50% 100%; }
+  .laptop .lid { background: #1b1f2b; border-radius: 22px 22px 6px 6px; padding: 16px 16px 20px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.08); }
+  .laptop .base { height: 18px; margin: 0 -60px; background: linear-gradient(#c7ccd6, #8d93a1); border-radius: 0 0 22px 22px; position: relative; }
+  .laptop .base::before { content: ""; position: absolute; left: 50%; top: 0; width: 150px; height: 7px; transform: translateX(-50%); background: #6f7584; border-radius: 0 0 10px 10px; }
+  .screen { position: relative; overflow: hidden; background: #f4f6fa; }
+  .laptop .screen { border-radius: 6px; aspect-ratio: 16 / 10; }
+  .phone { position: absolute; padding: 26px 10px 12px; background: #14171f; border-radius: 46px; box-shadow: 0 40px 80px -24px rgba(0,0,0,.75), inset 0 0 0 2px rgba(255,255,255,.1); transition: transform .8s var(--ease), opacity .6s, filter .6s; }
+  .phone .screen { border-radius: 36px; aspect-ratio: 390 / 844; }
+  .phone .notch { position: absolute; top: 10px; left: 50%; width: 22%; height: 8px; transform: translateX(-50%); background: #2a2f3b; border-radius: 20px; }
+  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity .6s var(--ease), transform 1.2s var(--ease); transform: scale(1.015); }
+  .screen img.show { opacity: 1; transform: none; }
+  .spot { position: absolute; z-index: 4; border-radius: 12px; border: 3px solid var(--tone); opacity: 0; pointer-events: none;
+    box-shadow: 0 0 0 4000px rgba(8,22,18,.5), 0 0 30px color-mix(in srgb, var(--tone) 60%, transparent);
+    transition: left .75s var(--ease), top .75s var(--ease), width .75s var(--ease), height .75s var(--ease), opacity .45s; }
+  .spot.show { opacity: 1; }
+  .spot::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 3px solid var(--tone); animation: ping 1.8s var(--ease) infinite; }
+  @keyframes ping { from { transform: scale(1); opacity: .8; } to { transform: scale(1.06); opacity: 0; } }
+
+  /* device layouts */
+  .L-pc .laptop { left: 0; right: 0; top: 30px; margin: auto; width: 840px; }
+  .L-phone .phone { left: 0; right: 0; margin: auto; top: 0; width: 330px; }
+  .L-both .laptop { left: 0; top: 40px; width: 760px; }
+  .L-both .phone { right: 10px; top: 150px; width: 250px; }
+  .L-both.fphone .laptop { transform: scale(.94) translateX(-30px); filter: brightness(.55) saturate(.7); }
+  .L-both.fphone .phone { transform: translate(-60px, -90px) scale(1.25); }
+  .L-both.fpc .phone { filter: brightness(.6); transform: translate(50px, 110px) scale(.82); }
+
+  /* entrance */
+  .slide .panel > * { opacity: 0; transform: translateY(18px); }
+  .slide.on .panel > * { opacity: 1; transform: none; transition: opacity .6s var(--ease), transform .7s var(--ease); }
+  .slide.on .panel > *:nth-child(2) { transition-delay: .08s; } .slide.on .panel > *:nth-child(3) { transition-delay: .16s; } .slide.on .panel > *:nth-child(4) { transition-delay: .24s; }
+  .slide .devices > * { opacity: 0; }
+  .slide.on .devices > .laptop { animation: rise .95s var(--ease) .1s both; }
+  .slide.on .devices > .phone { animation: riseP .95s var(--ease) .3s both; }
+  @keyframes rise { from { opacity: 0; translate: 0 60px; rotate: x 14deg; } to { opacity: 1; translate: 0 0; rotate: x 0deg; } }
+  @keyframes riseP { from { opacity: 0; translate: 0 90px; } to { opacity: 1; translate: 0 0; } }
+
+  /* cover */
+  .cover h1 { position: absolute; left: 80px; top: 210px; width: 740px; font-size: 64px; line-height: 1.02; }
+  .cover .brand { position: absolute; left: 80px; top: 80px; display: flex; gap: 14px; align-items: center; font-weight: 800; font-size: 22px; }
+  .logo { width: 50px; height: 50px; border-radius: 14px; background: rgba(123,224,181,.15); display: grid; place-items: center; }
+  .cover .sub { position: absolute; left: 80px; top: 375px; width: 600px; font-size: 21px; line-height: 1.55; color: var(--muted); }
+  .cover .hint { position: absolute; left: 80px; bottom: 140px; display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 16px; }
+  kbd { font-family: inherit; font-weight: 700; font-size: 14px; padding: 4px 9px; border-radius: 8px; background: rgba(255,255,255,.1); color: #fff; border-bottom: 2px solid rgba(255,255,255,.18); }
+  .cover .devices { left: 820px; top: 150px; }
+  .cover .laptop { left: 0; top: 60px; width: 700px; }
+  .cover .phone { right: -10px; top: 210px; width: 210px; }
+  .cover h1, .cover .sub, .cover .brand, .cover .hint { opacity: 0; transform: translateY(24px); }
+  .cover.on h1, .cover.on .sub, .cover.on .brand, .cover.on .hint { opacity: 1; transform: none; transition: opacity .8s var(--ease), transform .9s var(--ease); }
+  .cover.on h1 { transition-delay: .1s; } .cover.on .sub { transition-delay: .25s; } .cover.on .hint { transition-delay: .5s; }
+
+  /* custom slides */
+  .wide { position: absolute; left: 80px; right: 80px; top: 78px; bottom: 120px; }
+  .wide h2 { font-size: 44px; line-height: 1.1; margin: 18px 0 12px; max-width: 1100px; }
+  .wide .lead { color: var(--muted); font-size: 19px; line-height: 1.5; max-width: 900px; margin: 0; }
+  [data-k] { opacity: 0; transform: translateY(22px); transition: opacity .6s var(--ease), transform .7s var(--ease); }
+  [data-k].vis { opacity: 1; transform: none; }
+
+  .roles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin-top: 40px; }
+  .role { border-radius: 22px; padding: 24px 22px; background: rgba(255,255,255,.05); border-top: 4px solid var(--c); min-height: 300px; display: flex; flex-direction: column; }
+  .role h3 { font-size: 21px; margin: 14px 0 6px; }
+  .role .who { color: var(--c); font-weight: 700; font-size: 14px; }
+  .role ul { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .role li { font-size: 15.5px; line-height: 1.45; color: rgba(238,247,243,.85); padding-left: 16px; position: relative; }
+  .role li::before { content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+  .ava { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 20%, transparent); color: var(--c); }
+  .ava svg { width: 28px; height: 28px; }
+
+  .flow { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+  .flow div { flex: 1; text-align: center; padding: 12px 6px; border-radius: 14px; background: rgba(255,255,255,.06); font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+  .flow em { font-style: normal; color: var(--tone); font-weight: 800; animation: nudge 1.4s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateX(4px); } }
+
+  .sec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 46px; }
+  .sec div { padding: 26px; border-radius: 20px; background: rgba(255,255,255,.05); }
+  .sec h3 { font-size: 20px; margin-bottom: 10px; color: var(--mint-l); }
+  .sec p { margin: 0; color: rgba(238,247,243,.8); font-size: 16.5px; line-height: 1.55; }
+
+  .money { display: grid; grid-template-columns: 1fr 1.05fr; gap: 50px; margin-top: 36px; align-items: start; }
+  .big { font-family: Unbounded, sans-serif; font-size: 64px; font-weight: 700; color: var(--mint-l); line-height: 1; white-space: nowrap; }
+  .big small { font-size: 24px; color: #fff; }
+  .money .cap { color: var(--muted); font-size: 17px; line-height: 1.5; margin: 14px 0 0; }
+  .rows { display: flex; flex-direction: column; gap: 16px; margin-top: 30px; }
+  .row { display: grid; grid-template-columns: 200px 1fr 130px; gap: 16px; align-items: center; font-size: 17px; }
+  .row .tr { height: 12px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .row .tr i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--c); transition: width 1.2s var(--ease) .2s; }
+  .vis .row .tr i, .row.vis .tr i { width: var(--w); }
+  .row b { text-align: right; }
+  .cmp { border-radius: 22px; background: rgba(255,255,255,.05); padding: 28px 30px; }
+  .cmp h3 { font-size: 19px; margin-bottom: 18px; }
+  .yr { display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--line); font-size: 17px; }
+  .yr:first-of-type { border-top: 0; }
+  .yr b { font-size: 22px; font-family: Unbounded, sans-serif; font-weight: 600; }
+  .yr small { grid-column: 1 / -1; color: var(--muted); font-size: 14.5px; }
+  .yr.us b { color: var(--mint-l); }
+  .pk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
+  .pk div { border-radius: 18px; padding: 18px 20px; background: rgba(255,255,255,.05); font-size: 15px; color: rgba(238,247,243,.8); line-height: 1.45; }
+  .pk b { display: block; font-family: Unbounded, sans-serif; font-size: 24px; color: #fff; margin: 4px 0 6px; }
+  .pk .hl { background: rgba(123,224,181,.12); box-shadow: inset 0 0 0 1.5px rgba(123,224,181,.5); }
+
+  .plan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 50px; }
+  .plan > div { border-top: 3px solid var(--mint); padding-top: 18px; }
+  .plan .n { font-family: Unbounded, sans-serif; font-size: 40px; color: var(--mint-l); }
+  .plan h3 { font-size: 19px; margin: 10px 0 8px; }
+  .plan p { margin: 0; color: rgba(238,247,243,.78); font-size: 16px; line-height: 1.5; }
+  .final { margin-top: 56px; display: flex; gap: 28px; align-items: center; padding: 30px 34px; border-radius: 24px; background: linear-gradient(120deg, rgba(59,179,148,.25), rgba(59,179,148,.06)); }
+  .final h3 { font-size: 26px; }
+  .final p { margin: 8px 0 0; color: rgba(238,247,243,.85); font-size: 17px; line-height: 1.5; }
+
+  /* features you switch on */
+  .feat { display: grid; grid-template-columns: 330px 1fr; gap: 40px; margin-top: 30px; }
+  .presets { display: flex; flex-direction: column; gap: 12px; }
+  .presets div { padding: 16px 20px; border-radius: 18px; background: rgba(255,255,255,.05); }
+  .presets div.hl { background: rgba(123,224,181,.12); box-shadow: inset 0 0 0 1.5px rgba(123,224,181,.5); }
+  .presets b { display: block; font-family: Unbounded, sans-serif; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .presets span { color: var(--muted); font-size: 15px; line-height: 1.45; }
+  .groups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .groups h3 { font-size: 15px; color: var(--mint-l); margin-bottom: 8px; }
+  .tg { display: flex; align-items: center; gap: 10px; font-size: 15px; padding: 5px 0; color: var(--muted); }
+  .tg.on { color: #eef7f3; }
+  .tg s { flex: none; width: 34px; height: 20px; border-radius: 99px; background: rgba(255,255,255,.14); position: relative; transition: background .4s var(--ease) var(--d, 0s); }
+  .tg s::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #9fb0aa; transition: transform .4s var(--ease) var(--d, 0s), background .4s var(--d, 0s); }
+  .vis .tg.on s { background: var(--mint); }
+  .vis .tg.on s::after { transform: translateX(14px); background: #fff; }
+  .tip { margin-top: 26px; padding: 18px 24px; border-radius: 18px; background: rgba(255,255,255,.05); font-size: 17px; line-height: 1.5; color: rgba(238,247,243,.88); }
+  .tip b { color: var(--mint-l); }
+
+  /* changes in the first month */
+  .adapt { display: grid; grid-template-columns: 360px 1fr; gap: 36px; margin-top: 34px; }
+  .month { border-radius: 24px; padding: 28px 30px; background: linear-gradient(150deg, rgba(59,179,148,.32), rgba(59,179,148,.07)); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .month p { margin: 0; font-size: 17px; line-height: 1.5; color: rgba(238,247,243,.88); }
+  .chg { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .chg div { padding: 18px 20px; border-radius: 18px; background: rgba(255,255,255,.05); }
+  .chg h3 { font-size: 17px; margin-bottom: 6px; }
+  .chg p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .weeks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 30px; }
+  .weeks div { border-top: 3px solid rgba(123,224,181,.4); padding-top: 12px; font-size: 15.5px; line-height: 1.45; color: rgba(238,247,243,.8); }
+  .weeks b { display: block; font-family: Unbounded, sans-serif; font-weight: 600; font-size: 15px; color: var(--mint-l); margin-bottom: 4px; }
+
+  /* monthly costs */
+  .money { margin-top: 26px; }
+  .money .row { grid-template-columns: 250px 1fr 110px; }
+  .cmp .yr { padding: 11px 0; }
+  .cmp .yr b { font-size: 18px; }
+  .price { margin-top: 26px; display: flex; gap: 24px; align-items: center; padding: 24px 30px; border-radius: 22px; background: linear-gradient(120deg, rgba(59,179,148,.28), rgba(59,179,148,.06)); }
+  .price h3 { font-size: 22px; }
+  .price p { margin: 6px 0 0; color: rgba(238,247,243,.85); font-size: 16.5px; line-height: 1.5; }
+  .hint-touch { display: none; }
+
+  /* chrome */
+  .bar { position: absolute; left: 80px; right: 80px; bottom: 34px; height: 46px; display: flex; align-items: center; gap: 18px; z-index: 20; }
+  .track { flex: 1; display: flex; gap: 4px; height: 6px; }
+  .track span { flex: 1; border-radius: 99px; background: rgba(255,255,255,.12); cursor: pointer; position: relative; overflow: hidden; }
+  .track span i { position: absolute; inset: 0; width: 0; background: var(--mint-l); transition: width .5s var(--ease); }
+  .track span.past i { width: 100%; background: rgba(123,224,181,.5); }
+  .track span.now i { width: var(--p); }
+  .btn { height: 46px; min-width: 46px; padding: 0 16px; border-radius: 14px; border: 0; background: rgba(255,255,255,.08); color: #fff; font: 700 15px Manrope, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .btn:hover { background: rgba(255,255,255,.15); }
+  .btn:focus-visible, .steps li:focus-visible, .track span:focus-visible { outline: 3px solid var(--mint-l); outline-offset: 2px; }
+  .btn.pri { background: var(--mint); color: #062018; }
+  .btn.pri:hover { background: var(--mint-l); }
+  .count { color: var(--muted); font-size: 14px; font-weight: 600; min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+  .menu { position: absolute; z-index: 30; right: 80px; bottom: 96px; width: 420px; max-height: 640px; overflow: auto; padding: 14px; border-radius: 20px; background: #172e28; box-shadow: 0 30px 80px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .3s, transform .35s var(--ease); }
+  .menu.open { opacity: 1; transform: none; pointer-events: auto; }
+  .menu button { display: flex; width: 100%; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border: 0; border-radius: 12px; background: none; color: #eef7f3; font: 600 15px Manrope, sans-serif; cursor: pointer; }
+  .menu button:hover, .menu button.cur { background: rgba(255,255,255,.07); }
+  .menu button i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+  .menu button small { margin-left: auto; color: var(--muted); font-size: 13px; }
+
+  /* ---------- phone held upright: its own vertical layout ---------- */
+  #stage.por .slide { display: flex; flex-direction: column; padding: 22px 22px 90px; }
+  #stage.por .panel { position: static; width: auto; flex: none; }
+  #stage.por .panel h2 { font-size: 25px; margin: 12px 0 8px; }
+  #stage.por .panel .lead { font-size: 15px; margin: 0 0 10px; }
+  #stage.por .steps li { display: none; opacity: 1; padding: 10px 12px 10px 46px; }
+  #stage.por .steps li.cur { display: block; }
+  #stage.por .steps li b { font-size: 16px; }
+  #stage.por .steps li span { max-height: none; margin-top: 4px; font-size: 14.5px; }
+  #stage.por .flow { margin-top: 4px; gap: 6px; }
+  #stage.por .flow div { font-size: 12px; padding: 8px 4px; }
+  #stage.por .devices { position: relative; left: auto; right: auto; top: auto; bottom: auto; flex: 1; min-height: 0; margin-top: 14px; container-type: size; perspective: none; }
+  #stage.por .laptop .lid { padding: 8px 8px 10px; border-radius: 14px 14px 4px 4px; }
+  #stage.por .laptop .base { height: 10px; margin: 0 -14px; }
+  #stage.por .laptop .base::before { width: 70px; height: 4px; }
+  #stage.por .phone { padding: 16px 6px 8px; border-radius: 30px; transition: transform .8s var(--ease), width .8s var(--ease), right .8s var(--ease), opacity .6s, filter .6s; }
+  #stage.por .phone .screen { border-radius: 24px; }
+  #stage.por .phone .notch { top: 6px; height: 5px; }
+  #stage.por .spot { border-width: 2px; border-radius: 8px; }
+  #stage.por .L-pc .laptop, #stage.por .L-both .laptop, #stage.por .cover .laptop { left: 14px; right: 14px; top: 0; width: auto; margin: 0; }
+  #stage.por .L-phone .phone { left: 0; right: 0; top: 0; margin: auto; width: min(60cqw, 45cqh); }
+  #stage.por .L-both .phone, #stage.por .cover .phone { right: 0; top: auto; bottom: 0; width: min(36cqw, 30cqh); transform: none; }
+  #stage.por .L-both.fpc .laptop, #stage.por .L-both.fphone .laptop { transform: none; }
+  #stage.por .L-both.fphone .laptop { filter: brightness(.4) saturate(.7); }
+  #stage.por .L-both.fphone .phone { transform: none; width: min(58cqw, 45cqh); right: calc(50cqw - min(29cqw, 22.5cqh)); }
+  #stage.por .cover { padding-top: 30px; }
+  #stage.por .cover .brand, #stage.por .cover h1, #stage.por .cover .sub { position: static; width: auto; }
+  #stage.por .cover h1 { font-size: 38px; margin: 34px 0 14px; }
+  #stage.por .cover .sub { font-size: 16px; }
+  #stage.por .cover .hint { display: none; }
+  #stage.por .cover .hint-touch { display: block; margin-top: 12px; color: var(--mint-l); font-size: 14px; font-weight: 700; }
+  #stage.por .cover .devices { left: auto; top: auto; margin-top: 22px; }
+  #stage.por .wide { position: static; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 40px; scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
+  #stage.por .wide::-webkit-scrollbar { display: none; }
+  #stage.por [data-k] { opacity: 1; transform: none; }
+  #stage.por .wide h2 { font-size: 26px; margin: 12px 0 8px; }
+  #stage.por .wide .lead { font-size: 15px; }
+  #stage.por .roles { grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  #stage.por .role { min-height: 0; padding: 14px; border-radius: 16px; }
+  #stage.por .role h3 { font-size: 17px; margin: 10px 0 4px; }
+  #stage.por .role li { font-size: 13.5px; }
+  #stage.por .ava { width: 40px; height: 40px; border-radius: 12px; }
+  #stage.por .sec { grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
+  #stage.por .sec div { padding: 16px; }
+  #stage.por .sec h3 { font-size: 17px; }
+  #stage.por .sec p { font-size: 14.5px; }
+  #stage.por .plan { grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  #stage.por .plan .n { font-size: 28px; }
+  #stage.por .plan h3 { font-size: 16px; }
+  #stage.por .plan p { font-size: 14px; }
+  #stage.por .final, #stage.por .price { flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 20px; padding: 18px 20px; }
+  #stage.por .final h3, #stage.por .price h3 { font-size: 19px; }
+  #stage.por .final p, #stage.por .price p { font-size: 15px; }
+  #stage.por .feat, #stage.por .adapt, #stage.por .money { grid-template-columns: 1fr; gap: 16px; margin-top: 18px; }
+  #stage.por .presets div { padding: 12px 16px; }
+  #stage.por .presets b { font-size: 16px; }
+  #stage.por .presets span { font-size: 14px; }
+  #stage.por .groups { grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  #stage.por .tg { font-size: 13.5px; gap: 8px; padding: 4px 0; }
+  #stage.por .tip { font-size: 15px; padding: 14px 16px; margin-top: 16px; }
+  #stage.por .month { padding: 20px; }
+  #stage.por .month p { font-size: 15px; }
+  #stage.por .chg { grid-template-columns: 1fr; gap: 10px; }
+  #stage.por .chg div { padding: 14px 16px; }
+  #stage.por .weeks { grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+  #stage.por .weeks div { font-size: 14px; }
+  #stage.por .big { font-size: 46px; }
+  #stage.por .rows { margin-top: 18px; gap: 12px; }
+  #stage.por .row { grid-template-columns: 1fr 90px; gap: 6px 10px; font-size: 15px; }
+  #stage.por .row .tr { grid-column: 1 / -1; grid-row: 2; }
+  #stage.por .money .cap { font-size: 14px; }
+  #stage.por .cmp { padding: 18px 20px; }
+  #stage.por .cmp .yr { font-size: 15px; }
+  #stage.por .cmp .yr b { font-size: 15px; }
+  #stage.por .bar { left: 16px; right: 16px; bottom: 18px; gap: 10px; }
+  #stage.por .count { display: none; }
+  #stage.por .btn { height: 50px; }
+  #stage.por .menu { left: 16px; right: 16px; width: auto; bottom: 80px; max-height: 70%; }
+
+
+  /* ---------- PDF: ?print — every slide on its own page ---------- */
+  html.print, html.print body { overflow: visible; height: auto; position: static; }
+  html.print #stage { position: static; transform: none !important; width: 1600px; height: auto; overflow: visible; background: none; }
+  html.print .slide { position: relative; inset: auto; height: 900px; opacity: 1; visibility: visible; overflow: hidden; break-after: page;
+    background: radial-gradient(900px 600px at 78% 45%, rgba(59,179,148,.16), transparent 70%), linear-gradient(160deg, var(--bg2), var(--bg) 60%); }
+  html.print .bar, html.print .menu, html.print .spot, html.print .hint { display: none; }
+  html.print *, html.print *::before, html.print *::after { animation: none !important; transition: none !important; box-shadow: none !important; filter: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  html.print .laptop .lid, html.print .phone { outline: 1px solid rgba(255,255,255,.14); }
+  html.print .slide .devices > *, html.print .slide .panel > *, html.print [data-k], html.print .cover * { opacity: 1; transform: none; }
+  html.print .steps { gap: 2px; }
+  html.print .steps li { opacity: 1; padding: 7px 12px 7px 46px; background: none; }
+  html.print .steps li::before { content: attr(data-n); background: color-mix(in srgb, var(--tone) 30%, transparent); color: var(--tone); top: 7px; }
+  html.print .steps li b { font-size: 16px; }
+  html.print .steps li span { max-height: none; margin-top: 2px; font-size: 14px; line-height: 1.4; }
+  html.print .L-both .phone { transform: none; filter: none; }
+  html.print .L-both .laptop { transform: none; filter: none; }
+  @page { size: 1600px 900px; margin: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="slides"></div>
+  <div class="bar">
+    <button class="btn" id="prev" aria-label="Назад">←</button>
+    <div class="track" id="track"></div>
+    <span class="count" id="count"></span>
+    <button class="btn" id="menuBtn" aria-expanded="false">Зміст</button>
+    <button class="btn pri" id="next">Далі →</button>
+  </div>
+  <div class="menu" id="menu" role="menu"></div>
+</div>
+
+<script>
+const T = { owner: '#7be0b5', admin: '#86aefc', doctor: '#ffa57e', asst: '#f2c260', patient: '#b9a8ff', all: '#7be0b5' };
+const NAME = { owner: 'Власник', admin: 'Адміністратор', doctor: 'Лікар', asst: 'Асистент', patient: 'Пацієнт', all: 'Уся клініка' };
+const S = 'screens/';
+const ico = {
+  owner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>',
+  admin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  doctor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c-2 0-3 2-3 4 0 3 1 5 2 8 .5 2 1 6 2.5 6S10 17 12 17s2 4 3.5 4 2-4 2.5-6c1-3 2-5 2-8 0-2-1-4-3-4-2 0-3 1-5 1S9 3 7 3z"/></svg>',
+  asst: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="m9 14 2 2 4-4"/></svg>',
+  patient: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>'
+};
+
+/* step: t = title, d = text, pc / m = screenshot, pb / mb = highlight [left, top, width, height] in % of the screen */
+const slides = [
+  { type: 'cover' },
+  { type: 'custom', tone: 'all', chapter: 'Знайомство', html: () => `
+    <div class="chip"><i></i>Знайомство</div>
+    <h2>У програмі працює вся клініка — кожен у своїй ролі</h2>
+    <p class="lead">Права налаштовуються для кожної людини: адміністратор не бачить медкарту, лікар — чужу зарплату, пацієнт — лише себе.</p>
+    <div class="roles">
+      ${[['owner','Власник','бачить усе',['Гроші, борги й прибуток','Зарплата, команда, права','Звіти за день, місяць, рік']],
+         ['admin','Адміністратор','рецепція',['Записує й переносить','Приймає оплату, друкує акт','Нагадує пацієнтам']],
+         ['doctor','Лікар','кабінет',['Свій день і пуш про пацієнтів','Зубна формула, план, акт','Знімки й КТ у браузері']],
+         ['asst','Асистент','допомога',['Розклад і склад','Задачі на дошці','Замовлення в лабораторію']],
+         ['patient','Пацієнт','свій кабінет',['Наступний візит','План і що сплачено','Знімки від лікаря']]]
+        .map(([k,n,w,li],i)=>`<div class="role" data-k="${i}" style="--c:${T[k]}"><div class="ava">${ico[k]}</div><h3>${n}</h3><div class="who">${w}</div><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
+    </div>` },
+
+  { tone: 'owner', chapter: 'Власник', layout: 'both', title: 'Головна: стан клініки за п’ять секунд', lead: 'Перше, що бачить власник зранку — з комп’ютера чи телефона.', steps: [
+    { t: 'Цифри дня', d: 'Скільки візитів завершено, хто зараз у кріслі, скільки записано на завтра і скільки грошей надійшло сьогодні.', pc: 'pc-home', pb: [19,10.3,79.5,11.5], m: 'm-home' },
+    { t: 'Борги пацієнтів', d: 'Загальна сума й кількість боржників. Клік — і список із сумами.', pb: [19,22.8,19.6,9.6] },
+    { t: 'Хто зараз і далі', d: 'Найближчі пацієнти зі статусом: підтвердив, чекаємо, прийшов.', pb: [19,34,48.6,25] },
+    { t: 'Лікарі сьогодні', d: 'Хто працює, з якої до якої години і скільки в кожного візитів.', pb: [68,34,30.6,54.5] },
+    { t: 'Меню зліва', d: 'Усі розділи програми. Кожен бачить лише ті, до яких має доступ, а вимкнені функції з меню зникають.', pb: [1.4,2.2,16.5,95.5] },
+    { t: 'Те саме в телефоні', d: 'Програма встановлюється на телефон як застосунок — без App Store. Ті самі цифри, внизу — вкладки.', mb: [3,23,94,32] }
+  ]},
+
+  { tone: 'admin', chapter: 'Адміністратор', layout: 'both', title: 'Розклад — з нього все починається', lead: 'Адміністратор записує, переносить і відмічає, хто прийшов. Лікар бачить те саме у своєму телефоні.', steps: [
+    { t: 'Колонки лікарів', d: 'Кожен лікар — окрема колонка з годинами роботи й кількістю записів. Штрихування — лікар не працює.', pc: 'pc-schedule', pb: [24.4,11.8,49,6.4], m: 'm-schedule' },
+    { t: 'Статус кожного візиту', d: 'Чекаємо → підтвердив → прийшов → у кріслі → завершено. Хто не прийшов за 20 хвилин — позначається сам.', pb: [24,92.3,39.5,3.8] },
+    { t: 'Лінія «зараз»', d: 'Червона лінія показує поточний час — видно, хто має бути в кріслі просто зараз.', pb: [23,75.8,50.5,2.4] },
+    { t: 'Новий запис', d: 'Пошук пацієнта за ім’ям чи телефоном і найближчий вільний час. Накладки програма не дасть.', pb: [86.4,2.4,12.3,6] },
+    { t: 'Підсумок дня', d: 'Скільки візитів, скільки підтвердили, скільки чекають відповіді.', pb: [75.6,17.8,21.8,25.4] },
+    { t: 'Лист очікування', d: 'Пацієнти, яким треба «будь-який ранок цього тижня». Звільнилось місце — подзвонити й записати одним кліком.', pb: [75.6,78,21.8,22] },
+    { t: 'Розклад у телефоні', d: 'День і тиждень, свайп між днями. Працює навіть без інтернету — розклад лишається відкритим.', mb: [3,36,95,58] }
+  ]},
+
+  { tone: 'admin', chapter: 'Адміністратор', layout: 'pc', title: 'Нагадування: менше неявок', lead: 'Напередодні програма готує список пацієнтів на завтра. Кожен сам обрав канал: Telegram, Viber, SMS чи дзвінок.', steps: [
+    { t: 'Про візит і профогляд', d: 'Дві черги: нагадати про завтрашній візит і запросити тих, хто не був 6 місяців.', pc: 'pc-reminders', pb: [19.4,11,22.2,5.4] },
+    { t: 'Скільки нагадали і підтвердили', d: 'Видно, кому вже нагадали і хто підтвердив.', pb: [19,18.4,59.6,9.3] },
+    { t: 'Готовий текст', d: 'Ім’я, дата, час і лікар підставляються самі. Копіювати, подзвонити, позначити «Нагадано».', pb: [20.4,49,44,26.6] },
+    { t: 'Текст і канали', d: 'Текст нагадування можна змінити. Праворуч — скільки пацієнтів обрали кожен канал.', pb: [68,42,29.4,40.5] },
+    { t: 'Автоматично — після підключення', d: 'Коли власник підключить Telegram-бота або TurboSMS, нагадування надсилаються самі, а пацієнт підтверджує кнопкою.', pb: [19,29.4,79.6,10.6] }
+  ]},
+
+  { tone: 'admin', chapter: 'Адміністратор', layout: 'pc', title: 'Оплати й каса', lead: 'Усі гроші клініки в одному місці: готівка, термінал, рахунок, валюта.', steps: [
+    { t: 'Каси', d: 'Залишок у кожній касі і рух за день.', pc: 'pc-cash', pb: [20.4,18.8,46,11.8] },
+    { t: 'Переміщення, інкасація, внесення', d: 'Обмін валюти, здача грошей власнику, внесення в касу — усе з історією.', pb: [64.8,12.6,32.6,5.2] },
+    { t: 'Каса за день', d: 'Скільки прийнято готівкою і терміналом, скільки актів і робіт за день.', pb: [19,34.4,49.4,34.2] },
+    { t: 'Прийняти оплату', d: 'Знайти пацієнта, ввести суму, обрати спосіб. Передоплата і повернення — тут же. Можна видати фіскальний чек Checkbox або QR monobank.', pb: [69.4,34.4,29.2,65] },
+    { t: 'Витрати', d: 'Матеріали, комунальні, лабораторія — потрапляють у звіт про прибуток.', pb: [20.4,70,46.4,22] }
+  ]},
+
+  { tone: 'doctor', chapter: 'Лікар', layout: 'both', title: 'Лікар бачить свій день', lead: 'Без зайвого: свої пацієнти, свій розклад, своя зарплата.', steps: [
+    { t: 'Свої цифри', d: 'Скільки пацієнтів сьогодні, хто в кріслі, хто записаний на завтра.', pc: 'pc-doctor-home', pb: [19,10.3,60,11.5], m: 'm-doctor-home' },
+    { t: 'Наступні пацієнти', d: 'Хто наступний і з чим прийде — клік відкриває картку.', pb: [19,23.5,48.6,22] },
+    { t: 'Свій розклад', d: 'Тиждень і день, вільні вікна. Лікар може сам записати пацієнта на повторний візит.', pc: 'pc-doctor-schedule' },
+    { t: 'З телефона', d: 'Перед прийомом лікар відкриває день у телефоні — і одразу бачить, хто прийде.', mb: [3,55,94,42] },
+    { t: 'Пуш-сповіщення', d: 'Записали, перенесли чи скасували пацієнта, передали іншому лікарю — на телефон одразу приходить сповіщення. Натиснув — відкрився цей візит.' }
+  ]},
+
+  { tone: 'doctor', chapter: 'Лікар', layout: 'both', title: 'Картка пацієнта', lead: 'Уся історія пацієнта на одній сторінці: зуби, план, візити, роботи, гроші, медкарта, знімки.', steps: [
+    { t: 'Про пацієнта', d: 'Телефон, дата народження, як нагадувати, звідки прийшов, алергії й позначки.', pc: 'pc-card', pb: [19,10.4,26.6,37.2], m: 'm-card' },
+    { t: 'Зубна формула', d: 'Кілька станів на зуб і поверхні: карієс, пломба, канал, коронка, імплант. Клік на зуб — історія, «Виконано сьогодні» або «У план».', pb: [48,32.4,49.2,26.2] },
+    { t: 'Схема або 3D', d: '3D-модель щелеп, щоб пояснити пацієнту, що і де будемо лікувати. Окремо — молочні зуби.', pb: [48,25.2,14,6] },
+    { t: 'Вкладки картки', d: 'Медкарта 043/о, плани лікування, візити, роботи, гроші, файли й знімки — перемикаються без перезавантаження.', pb: [46.8,10.7,51.8,5.4] },
+    { t: 'Кабінет пацієнта', d: 'Надіслати пацієнту посилання на його кабінет — через Telegram чи SMS або показати QR-код.', pb: [20.4,63,23.8,18.6] },
+    { t: 'Зубна формула в телефоні', d: 'Та сама схема в телефоні — зручно показати пацієнту прямо в кріслі.', m: 'm-card-teeth', mb: [3,29,94,44] }
+  ]},
+
+  { tone: 'doctor', chapter: 'Лікар', layout: 'pc', title: 'Від плану до акта — без паперу', lead: 'Кожна вкладка картки — окремий етап роботи з пацієнтом.', steps: [
+    { t: 'План лікування', d: 'Прямо з зубної формули: клацаєте зуби → «Додати в план». Етапи з цінами, друк для пацієнта.', pc: 'pc-card-plans', pb: [46.6,6.6,52,17.6] },
+    { t: 'Візити', d: 'Усі минулі й майбутні візити з лікарем і статусом.', pc: 'pc-card-visits' },
+    { t: 'Роботи (акти)', d: 'Акт за прайсом, знижки, гарантія. Зарплата лікаря рахується з акта сама, матеріали списуються зі складу.', pc: 'pc-card-acts' },
+    { t: 'Гроші', d: 'Що виконано, що сплачено, борг або аванс — по кожному пацієнту.', pc: 'pc-card-money' },
+    { t: 'Медкарта 043/о', d: 'Анамнез і записи візитів, друк офіційної форми. Запис можна змінити лише в день створення.', pc: 'pc-card-medical' },
+    { t: 'Файли й знімки', d: 'Рентген, КТ, фото, згоди з підписом. Лікар позначає, що пацієнт побачить у своєму кабінеті.', pc: 'pc-card-files' }
+  ]},
+
+  { tone: 'doctor', chapter: 'Знімки й КТ', layout: 'both', title: 'КТ відкривається прямо в браузері', lead: 'Без окремої програми й флешок — з будь-якого комп’ютера клініки або з телефона.', steps: [
+    { t: 'Режими перегляду', d: 'Зрізи, 3 площини або панорама — одна кнопка. Архів можна завантажити собі.', pc: 'pc-ct-stack', pb: [62.8,1.4,23.8,4.8], m: 'm-ct' },
+    { t: '3 площини', d: 'Аксіальна, коронарна й сагітальна — з перехрестям: клік в одній площині рухає інші.', pc: 'pc-ct-mpr' },
+    { t: 'Дуга щелепи', d: 'Лікар ставить 5–8 точок уздовж щелепи…', pc: 'pc-ct-arch', pb: [0.8,24.6,32.8,35.8] },
+    { t: 'Панорама як ОПТГ', d: '…і програма будує панорамний знімок за цією дугою.', pc: 'pc-ct-pano', pb: [34,19.4,65.2,41.2] },
+    { t: 'Поперечний зріз', d: 'У будь-якому місці дуги — для планування імплантації.', pb: [57.4,61.4,18.4,34.4] },
+    { t: 'Вікна', d: 'Кістка, зуби, м’які тканини, інверсія — контраст в один клік.', pb: [69.4,7.9,29.8,4.8] },
+    { t: 'Лінійка, кут, нотатки', d: 'Вимірювання в міліметрах і нотатки з іменем автора зберігаються в картці.', pc: 'pc-ct-pano-ruler', pb: [0.8,7.9,48.6,4.8] },
+    { t: 'КТ у телефоні', d: 'Той самий перегляд у телефоні — показати пацієнту або колезі.', mb: [0,8,100,70] }
+  ]},
+
+  { tone: 'doctor', chapter: 'Знімки й КТ', layout: 'pc', extra: `<div class="flow"><div>Рентген / КТ</div><em>→</em><div>Агент</div><em>→</em><div>ClinicCRM</div><em>→</em><div>Картка</div></div>`,
+    title: 'Знімки з апарата потрапляють у картку самі', lead: 'Нікому не треба зберігати й завантажувати файли вручну.', steps: [
+    { t: 'Один раз налаштувати', d: 'На комп’ютер із програмою рентгена чи КТ ставиться маленький агент. Ключ і адреса вже вписані.', pc: 'pc-settings-imaging', pb: [19,45.8,79.6,33.8] },
+    { t: 'Завантажити агента', d: 'Одна кнопка — архів з інструкцією. Агент бере знімки з папки експорту або приймає їх по мережі, як PACS.', pb: [20.4,67.9,16,5.8] },
+    { t: 'Знімок у картці', d: 'Прізвище й дата народження збіглися — знімок одразу в картці пацієнта.', pc: 'pc-card-files' },
+    { t: 'Нерозібрані знімки', d: 'Якщо пацієнта не впізнано — знімок чекає в списку, і його призначають одним кліком.', pc: 'pc-inbox' }
+  ]},
+
+  { tone: 'asst', chapter: 'Асистент', layout: 'pc', title: 'Асистент: задачі, лабораторія, склад', lead: 'Дрібні справи, які зазвичай губляться в месенджерах.', steps: [
+    { t: 'Задачі', d: 'Дошка доручень: «зробити → в роботі → готово». Кожен бачить свої.', pc: 'pc-tasks' },
+    { t: 'Лабораторія', d: 'Замовлення технікові: робота, зуби, колір, примірка, строк, вартість. Прострочені — червоним.', pc: 'pc-lab' },
+    { t: 'Склад', d: 'Залишки, «закінчується», надходження. Матеріали списуються самі після акта за нормами на послугу.', pc: 'pc-stock' }
+  ]},
+
+  { tone: 'owner', chapter: 'Власник', layout: 'both', title: 'Гроші, звіти, зарплата', lead: 'Власник бачить прибуток клініки без бухгалтера поруч.', steps: [
+    { t: 'Період', d: 'Тиждень, місяць або рік — і стрілками назад.', pc: 'pc-reports', pb: [44.2,2.6,37,5.6], m: 'm-reports' },
+    { t: 'Роботи, оплати, візити', d: 'На скільки виконано, скільки сплачено готівкою і терміналом, скільки пацієнтів не прийшли.', pb: [19,17.8,79.6,29] },
+    { t: 'Прибуток клініки', d: 'Виконані роботи мінус зарплата лікарів, ставки персоналу і витрати — чистий результат.', pb: [19,48.4,79.6,47.2] },
+    { t: 'Excel', d: 'Будь-який звіт можна вивантажити для бухгалтера.', pb: [90.6,2.6,8.2,5.6] },
+    { t: 'Зарплата', d: 'Відсотки лікарів (різні по напрямках), ставка й години адміністратора — рахуються самі.', pc: 'pc-salary' }
+  ]},
+
+  { tone: 'owner', chapter: 'Власник', layout: 'pc', title: 'Команда й налаштування', lead: 'Власник сам вирішує, хто що бачить і які функції потрібні клініці.', steps: [
+    { t: 'Команда', d: 'Запросити працівника посиланням, задати роль, графік і відсотки.', pc: 'pc-team' },
+    { t: 'Функції', d: 'Склад, лабораторія, страхові, ПРРО, розсилки — вмикаються, коли потрібні. Вимкнене зникає з меню.', pc: 'pc-settings' },
+    { t: 'Розсилки', d: 'Повідомлення групі пацієнтів: акція, привітання, опитування після візиту.', pc: 'pc-mailings' }
+  ]},
+
+  { tone: 'patient', chapter: 'Пацієнт', layout: 'both', title: 'Особистий кабінет пацієнта', lead: 'Пацієнт бачить свій візит, план і рахунок — менше дзвінків «скільки я винен» і «коли мені приходити».', steps: [
+    { t: 'Посилання з картки', d: 'Адміністратор надсилає пацієнту посилання — у Telegram, SMS або через QR-код.', pc: 'pc-card', pb: [20.4,63,23.8,18.6], m: 'm-portal-login' },
+    { t: 'Вхід без пароля', d: 'Пацієнт вводить дату народження або 4 останні цифри телефона. 5 помилок — блок на 30 хвилин.', mb: [4,51,92,21] },
+    { t: 'Наступний візит', d: 'Дата, час, лікар і наступні візити плану.', m: 'm-portal', mb: [3,12,94,28] },
+    { t: 'Розрахунки', d: 'Усе сплачено чи є борг — з історією оплат.', mb: [3,41,94,22] },
+    { t: 'Знімки від лікаря', d: 'Лише ті, які лікар позначив «Пацієнту». КТ відкривається прямо в телефоні.', mb: [3,64,94,18] },
+    { t: 'Що зроблено і як нагадувати', d: 'Виконані роботи з цінами. Пацієнт сам обирає, як йому нагадувати: Telegram, Viber, SMS чи дзвінок.', m: 'm-portal-2', mb: [3,34,94,46] }
+  ]},
+
+  { tone: 'all', chapter: 'Телефон', layout: 'phone', title: 'Уся програма — і в телефоні', lead: 'Не окремий застосунок, а та сама програма: встановлюється на початковий екран за 10 секунд.', steps: [
+    { t: 'Вкладки внизу', d: 'Головна, розклад, пацієнти, каса — під великим пальцем.', m: 'm-home', mb: [0,92.6,100,7.4] },
+    { t: 'Пацієнти', d: 'Пошук за ім’ям, телефоном або номером картки.', m: 'm-patients' },
+    { t: 'Розділ «Ще»', d: 'Усе інше: нагадування, задачі, склад, звіти, зарплата, налаштування.', m: 'm-more', mb: [3,24,94,63] }
+  ]},
+
+  { type: 'custom', tone: 'all', chapter: 'Безпека', html: () => `
+    <div class="chip"><i></i>Безпека</div>
+    <h2>Медичні дані захищені</h2>
+    <p class="lead">Дані зберігаються на сервері клініки в ЄС, а не на чужому сервісі чи домашньому комп’ютері.</p>
+    <div class="sec">
+      ${[['Шифрування','Знімки й КТ на диску — AES-256. Ключі інтеграцій — теж. Лише HTTPS.'],
+         ['Входи','Паролі від 10 символів, блок після 10 спроб, двофакторний вхід через Google Authenticator.'],
+         ['Журнал дій','Хто що відкривав, змінював, вивантажував. Кожне відкриття медкарти записується.'],
+         ['Копії','Щодня база і знімки, 30 днів. Окремо — копія поза сервером.'],
+         ['Права','Кожна роль бачить лише своє. Доступ звільненого працівника закривається одним кліком.'],
+         ['Ваші дані — ваші','Повне вивантаження в Excel у будь-який момент.']]
+        .map(([h,p],i)=>`<div data-k="${Math.floor(i/3)}"><h3>${h}</h3><p>${p}</p></div>`).join('')}
+    </div>` },
+
+  { type: 'custom', tone: 'owner', chapter: 'Під вашу клініку', title: 'Нічого не обов’язкове — вмикаєте лише потрібне', html: () => {
+    const G = [
+      ['Пацієнти й лікування', [['Плани лікування',1],['Медкарта 043/о',1],['Знімки і КТ',1],['3D-модель щелеп',1],['Знімки з апарата',0],['Кабінет пацієнта',1],['Лабораторія',1],['Консиліум',0]]],
+      ['Розклад і команда', [['Лист очікування',1],['Авто «не прийшов»',1],['Розклад без інтернету',0],['Задачі',1],['Пуш-сповіщення лікарям',1],['Підпис на планшеті',0]]],
+      ['Зв’язок з пацієнтами', [['Нагадування',1],['Telegram-бот',1],['SMS',0],['Viber',0],['Розсилки й привітання',1],['Опитування після візиту',0],['Телефонія Binotel',0]]],
+      ['Гроші й облік', [['Кілька кас',1],['Зарплата',1],['Витрати й прибуток',1],['Склад матеріалів',0],['Фіскальні чеки',0],['Оплата monobank',0],['Страхові',0]]]];
+    let n = 0;
+    return `
+    <div class="chip"><i></i>Під вашу клініку</div>
+    <h2>Нічого не обов’язкове — вмикаєте лише потрібне</h2>
+    <p class="lead">Функцій справді багато, і кожна клініка обирає своє. Власник вмикає й вимикає їх у налаштуваннях будь-коли — вимкнене зникає з меню, і програма лишається простою.</p>
+    <div class="feat">
+      <div class="presets" data-k="0">
+        <div><b>Мінімум</b><span>Розклад, картки, оплати — нічого зайвого</span></div>
+        <div class="hl"><b>Стандарт</b><span>Те, що потрібно більшості клінік</span></div>
+        <div><b>Усе</b><span>Кожна функція увімкнена — зайве вимкнете пізніше</span></div>
+      </div>
+      <div class="groups" data-k="1">
+        ${G.map(([h, items]) => `<div><h3>${h}</h3>${items.map(([t, on]) => `<div class="tg${on ? ' on' : ''}" style="--d:${(n++ * .045).toFixed(2)}s"><s></s>${t}</div>`).join('')}</div>`).join('')}
+      </div>
+    </div>
+    <div class="tip" data-k="2"><b>Порада:</b> почніть із розкладу, карток і каси, а решту вмикайте, коли команда звикне. Це приклад набору — ваш буде таким, як вирішите ви.</div>`; } },
+
+  { type: 'custom', tone: 'owner', chapter: 'Під вашу клініку', title: 'Програма змінюється під вашу клініку', html: () => `
+    <div class="chip"><i></i>Під вашу клініку</div>
+    <h2>Програма змінюється під вашу клініку</h2>
+    <p class="lead">Ви — перша стоматологія, з якою ми запускаємо ClinicCRM. Тому перший місяць після запуску змінюємо й доробляємо все, що потрібно саме вам.</p>
+    <div class="adapt">
+      <div class="month" data-k="0">
+        <div class="big">1 <small>місяць</small></div>
+        <p>доробок і змін під ваші процеси: працюєте, помічаєте, що незручно чи чого бракує, — кажете, і ми змінюємо.</p>
+      </div>
+      <div class="chg" data-k="1">
+        ${[['Назви й тексти','Розділи, статуси, шаблони нагадувань — вашими словами.'],
+           ['Документи','Ваші бланки згод, актів і планів для друку.'],
+           ['Картка й прайс','Нові поля, ваші послуги, знижки й відсотки лікарів.'],
+           ['Нові можливості','Звіт, розділ чи кнопка, яких бракує у вашій роботі.']]
+          .map(([h, p]) => `<div><h3>${h}</h3><p>${p}</p></div>`).join('')}
+      </div>
+    </div>
+    <div class="weeks" data-k="2">
+      ${[['Тиждень 1','Запуск, перенесення даних і навчання команди'],
+         ['Тиждень 2','Збираємо ваші зауваження, перші зміни'],
+         ['Тиждень 3','Доробки: документи, звіти, нові поля'],
+         ['Тиждень 4','Останні правки — програма працює так, як вам треба']]
+        .map(([b, t]) => `<div><b>${b}</b>${t}</div>`).join('')}
+    </div>` },
+
+  { type: 'custom', tone: 'all', chapter: 'Витрати', title: 'Що оплачується окремо щомісяця', html: () => `
+    <div class="chip"><i></i>Витрати</div>
+    <h2>Що оплачується окремо щомісяця</h2>
+    <p class="lead">Програма працює на власному сервері клініки в ЄС. Сервер, копії й домен ви оплачуєте постачальнику напряму — це ваше, а не моя підписка.</p>
+    <div class="money">
+      <div data-k="0">
+        <div class="big">Сервер <small>+ копії + домен</small></div>
+        <div class="rows">
+          ${[['Сервер (Hetzner, ЄС)','100%','#7be0b5','хостинг'],['Хмара для резервних копій','36%','#ffc08f','бекап'],['Домен — адреса програми','8%','#d5c6ff','адреса']]
+            .map(([t, w, c, v]) => `<div class="row" style="--w:${w};--c:${c}"><span>${t}</span><span class="tr"><i></i></span><b>${v}</b></div>`).join('')}
+        </div>
+        <p class="cap">Невелика фіксована сума постачальнику — не залежить від кількості лікарів і пацієнтів, лише від обсягу архіву КТ. Тариф підбираємо разом, рахунок — на вашу картку напряму.</p>
+      </div>
+      <div class="cmp" data-k="1">
+        <h3>За бажанням — напряму сервісам</h3>
+        ${[['Telegram-бот для нагадувань','безкоштовно'],['SMS і Viber (TurboSMS)','за тарифом'],['Фіскальні чеки Checkbox','за тарифом'],['Телефонія Binotel','за тарифом'],['Оплата за QR monobank','% банку']]
+          .map(([t, v], i) => `<div class="yr${i === 0 ? ' us' : ''}"><span>${t}</span><b>${v}</b></div>`).join('')}
+        <p class="cap" style="font-size:14.5px;margin-top:8px">Лише якщо вмикаєте. Точні тарифи — у кабінетах сервісів.</p>
+      </div>
+    </div>` },
+
+  { type: 'custom', tone: 'all', chapter: 'Запуск', html: () => `
+    <div class="chip"><i></i>Запуск</div>
+    <h2>Через тиждень клініка працює в ClinicCRM</h2>
+    <div class="plan">
+      ${[['Сервер і домен','Замовляємо, налаштовуємо HTTPS і щоденні копії. 1 день.'],
+         ['Дані клініки','Прайс, лікарі, відсотки, графіки; перенесення бази пацієнтів з Excel. 2–3 дні.'],
+         ['Апарат і сервіси','Агент знімків на ПК з рентгеном і КТ; Telegram, SMS, Checkbox — за бажанням.'],
+         ['Навчання','30–40 хвилин для адміністраторів і лікарів; перший тиждень — на зв’язку щодня.']]
+        .map(([h,p],i)=>`<div data-k="${i}"><div class="n">${i+1}</div><h3>${h}</h3><p>${p}</p></div>`).join('')}
+    </div>
+    <div class="final" data-k="4">
+      <div class="logo" style="width:64px;height:64px;flex:none"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#7be0b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c-2 0-3 2-3 4 0 3 1 5 2 8 .5 2 1 6 2.5 6S10 17 12 17s2 4 3.5 4 2-4 2.5-6c1-3 2-5 2-8 0-2-1-4-3-4-2 0-3 1-5 1S9 3 7 3z"/></svg></div>
+      <div><h3>Усе це вже працює</h3><p>Кожен екран у презентації — справжня програма з тестовою клінікою. Покажемо її наживо на вашому комп’ютері й телефоні, а функції й тексти підлаштуємо під вашу клініку.</p></div>
+    </div>` }
+];
+
+const $ = (s, r = document) => r.querySelector(s);
+const root = $('#slides');
+const esc = s => s;
+
+function deviceHTML(layout) {
+  const lap = `<div class="laptop"><div class="lid"><div class="screen" data-d="pc"><div class="spot"></div></div></div><div class="base"></div></div>`;
+  const ph = `<div class="phone"><div class="notch"></div><div class="screen" data-d="m"><div class="spot"></div></div></div>`;
+  return layout === 'pc' ? lap : layout === 'phone' ? ph : lap + ph;
+}
+
+slides.forEach((s, i) => {
+  const el = document.createElement('section');
+  el.className = 'slide';
+  el.style.setProperty('--tone', T[s.tone] || T.all);
+  if (s.type === 'cover') {
+    el.classList.add('cover');
+    el.innerHTML = `
+      <div class="brand"><div class="logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7be0b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c-2 0-3 2-3 4 0 3 1 5 2 8 .5 2 1 6 2.5 6S10 17 12 17s2 4 3.5 4 2-4 2.5-6c1-3 2-5 2-8 0-2-1-4-3-4-2 0-3 1-5 1S9 3 7 3z"/></svg></div>ClinicCRM</div>
+      <h1>Як працюватиме ваша клініка</h1>
+      <p class="sub">Покажемо програму очима кожного: власника, адміністратора, лікаря, асистента — і пацієнта. Усі екрани справжні.</p>
+      <div class="hint"><kbd>→</kbd> або <kbd>пробіл</kbd> — далі, <kbd>←</kbd> — назад, <kbd>F</kbd> — на весь екран</div>
+      <div class="hint-touch">Гортайте свайпом вліво або кнопкою «Далі»</div>
+      <div class="devices">${deviceHTML('both')}</div>`;
+    s.steps = [{ pc: 'pc-home', m: 'm-portal' }];
+  } else if (s.type === 'custom') {
+    el.innerHTML = `<div class="wide">${s.html()}</div>`;
+    const ks = [...el.querySelectorAll('[data-k]')].map(x => +x.dataset.k);
+    s.steps = Array.from({ length: (ks.length ? Math.max(...ks) : 0) + 1 }, () => ({}));
+  } else {
+    el.innerHTML = `
+      <div class="panel">
+        <div class="chip"><i></i>${s.chapter}</div>
+        <h2>${s.title}</h2>
+        <p class="lead">${s.lead}</p>
+        <div>${s.extra || ''}<ol class="steps" style="margin-top:${s.extra ? 16 : 0}px">${s.steps.map((st, k) => `<li tabindex="0" data-n="${k + 1}" data-k2="${k}"><b>${st.t}</b><span>${st.d}</span></li>`).join('')}</ol></div>
+      </div>
+      <div class="devices L-${s.layout}">${deviceHTML(s.layout)}</div>`;
+    el.querySelectorAll('.steps li').forEach(li => {
+      const go2 = () => go(i, +li.dataset.k2);
+      li.addEventListener('click', go2);
+      li.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go2(); } });
+    });
+  }
+  // resolve the image and highlight for each step (images carry over from the previous step)
+  let pc = null, m = null;
+  s.steps.forEach(st => { pc = st.pc || pc; m = st.m || m; st._pc = pc; st._m = m; });
+  s.el = el;
+  root.appendChild(el);
+});
+
+function setScreen(slide, d, name, box, stepNo) {
+  const scr = slide.el.querySelector(`.screen[data-d="${d}"]`);
+  if (!scr) return;
+  if (name) {
+    let img = scr.querySelector(`img[data-n="${name}"]`);
+    if (!img) { img = new Image(); img.alt = ''; img.dataset.n = name; img.src = S + name + '.png'; img.decoding = 'async'; scr.insertBefore(img, scr.querySelector('.spot')); }
+    scr.querySelectorAll('img').forEach(x => x.classList.toggle('show', x === img));
+  }
+  const sp = scr.querySelector('.spot');
+  if (box) {
+    const [l, t, w, h] = box;
+    Object.assign(sp.style, { left: l + '%', top: t + '%', width: w + '%', height: h + '%' });
+    sp.classList.add('show');
+  } else sp.classList.remove('show');
+}
+
+function preload(si) {
+  const s = slides[si]; if (!s) return;
+  s.steps.forEach(st => [st._pc, st._m].forEach(n => { if (n) { const im = new Image(); im.src = S + n + '.png'; } }));
+}
+
+let cur = -1, step = 0;
+// on an upright phone the custom slides scroll, so everything on them shows at once
+const nSteps = s => ($('#stage').classList.contains('por') && s.type === 'custom') ? 1 : s.steps.length;
+function go(si, k = 0) {
+  si = Math.max(0, Math.min(slides.length - 1, si));
+  const s = slides[si];
+  k = Math.max(0, Math.min(nSteps(s) - 1, k));
+  if (si !== cur) {
+    const w = s.el.querySelector('.wide'); if (w) w.scrollTop = 0;
+    slides.forEach((x, j) => x.el.classList.toggle('on', j === si));
+    cur = si;
+    preload(si + 1);
+  }
+  step = k;
+  const st = s.steps[k];
+  setScreen(s, 'pc', st._pc, st.pb, k + 1);
+  setScreen(s, 'm', st._m, st.mb, k + 1);
+  const dv = s.el.querySelector('.devices');
+  if (dv && s.layout === 'both') {
+    dv.classList.toggle('fphone', !!st.mb && !st.pb);
+    dv.classList.toggle('fpc', !!st.pb && !st.mb);
+  }
+  s.el.querySelectorAll('.steps li').forEach((li, j) => { li.classList.toggle('cur', j === k); li.classList.toggle('done', j < k); });
+  const allK = nSteps(s) < s.steps.length;
+  s.el.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('vis', allK || +x.dataset.k <= k));
+  // progress
+  [...track.children].forEach((t, j) => {
+    t.classList.toggle('past', j < si); t.classList.toggle('now', j === si);
+    if (j === si) t.style.setProperty('--p', ((k + 1) / nSteps(s) * 100) + '%');
+  });
+  $('#count').textContent = `${si + 1} / ${slides.length}`;
+  $('#next').textContent = si === slides.length - 1 && k === nSteps(s) - 1 ? 'Спочатку ↺' : 'Далі →';
+  [...menu.children].forEach((b, j) => b.classList.toggle('cur', j === si));
+  try { history.replaceState(null, '', `#s${si + 1}-${k + 1}`); } catch (e) {}
+}
+function next() { const s = slides[cur]; if (step < nSteps(s) - 1) go(cur, step + 1); else if (cur < slides.length - 1) go(cur + 1, 0); else go(0, 0); }
+function prev() { if (step > 0) go(cur, step - 1); else if (cur > 0) go(cur - 1, nSteps(slides[cur - 1]) - 1); }
+
+const track = $('#track'), menu = $('#menu');
+slides.forEach((s, j) => {
+  const t = document.createElement('span'); t.innerHTML = '<i></i>'; t.title = s.title || s.chapter || 'Початок';
+  t.addEventListener('click', () => go(j, 0)); track.appendChild(t);
+  const b = document.createElement('button');
+  b.style.setProperty('--c', T[s.tone] || T.all);
+  b.innerHTML = `<i></i>${s.title || (s.type === 'cover' ? 'Початок' : s.el.querySelector('h2').textContent)}<small>${s.chapter || ''}</small>`;
+  b.addEventListener('click', () => { go(j, 0); toggleMenu(false); });
+  menu.appendChild(b);
+});
+function toggleMenu(open) { menu.classList.toggle('open', open); $('#menuBtn').setAttribute('aria-expanded', open); }
+$('#menuBtn').addEventListener('click', e => { e.stopPropagation(); toggleMenu(!menu.classList.contains('open')); });
+$('#next').addEventListener('click', next);
+$('#prev').addEventListener('click', prev);
+document.addEventListener('click', e => { if (menu.classList.contains('open') && !menu.contains(e.target)) toggleMenu(false); });
+$('#slides').addEventListener('click', e => { if (!e.target.closest('.steps li')) next(); });
+document.addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0, 0);
+  else if (e.key === 'End') go(slides.length - 1, 0);
+  else if (e.key === 'Escape') toggleMenu(false);
+  else if (e.key.toLowerCase() === 'f' || e.key.toLowerCase() === 'а') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()?.catch(() => {}); }
+});
+let tx = null;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) (dx < 0 ? next : prev)(); tx = null; });
+
+function fit() {
+  const st = $('#stage'), por = innerWidth < innerHeight && innerWidth < 1000;
+  st.classList.toggle('por', por);
+  const W = por ? 520 : 1600, H = por ? Math.round(W * innerHeight / innerWidth) : 900;
+  const k = por ? innerWidth / W : Math.min(innerWidth / 1600, innerHeight / 900);
+  Object.assign(st.style, { width: W + 'px', height: H + 'px', left: (innerWidth - W) / 2 + 'px', top: (innerHeight - H) / 2 + 'px', transform: `scale(${k})` });
+}
+if (/[?&]print/.test(location.search)) {
+  document.documentElement.classList.add('print');
+  slides.forEach(s => {
+    s.el.classList.add('on');
+    const st = s.steps[0];
+    setScreen(s, 'pc', st._pc, null);
+    // a phone screen that first shows up on a later step still goes on the page
+    setScreen(s, 'm', st._m || (s.steps.find(x => x._m) || {})._m, null);
+    s.el.querySelectorAll('[data-k]').forEach(x => x.classList.add('vis'));
+  });
+} else {
+  addEventListener('resize', () => { fit(); if (cur >= 0) go(cur, step); }); fit();
+  const m0 = /^#s(\d+)-(\d+)$/.exec(location.hash);
+  go(m0 ? +m0[1] - 1 : 0, m0 ? +m0[2] - 1 : 0);
+}
+</script>
+</body>
+</html>

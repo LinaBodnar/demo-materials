@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClinicCRM — документ для власника</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #22283d; --muted: #5d6480; --line: #e3e6f0; --paper: #ffffff; --bg: #eef1f7;
+    --mint: #1c5e50; --mint-2: #3bb394; --mint-soft: #e6f6ef;
+    --peach: #c8602a; --peach-soft: #fdeee3; --sky: #2f5fc4; --sky-soft: #e9f0fe;
+    --lilac-soft: #f0ecfd; --sand-soft: #fbf4e2;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; font: 500 10.5pt/1.55 Manrope, system-ui, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc { width: 210mm; margin: 0 auto; background: var(--paper); }
+  .sheet { padding: 16mm 17mm 14mm; break-after: page; position: relative; min-height: 297mm; }
+  .sheet:last-child { break-after: auto; }
+  h1, h2, h3, .num-big { font-family: Unbounded, Manrope, sans-serif; letter-spacing: -0.01em; }
+  h2 { font-size: 19pt; line-height: 1.15; margin: 0 0 4mm; font-weight: 700; }
+  h3 { font-size: 11.5pt; margin: 0 0 1.5mm; font-weight: 700; }
+  p { margin: 0 0 3mm; max-width: 165mm; }
+  .lead { font-size: 12pt; color: var(--muted); max-width: 150mm; margin-bottom: 7mm; }
+  .kicker { font-weight: 800; color: var(--mint-2); font-size: 9.5pt; margin-bottom: 2mm; display: flex; gap: 6px; align-items: center; }
+  .kicker::before { content: ''; width: 18px; height: 3px; border-radius: 2px; background: var(--mint-2); }
+  .foot { position: absolute; left: 17mm; right: 17mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 8pt; color: #9aa0b8; }
+  ul { margin: 0; padding-left: 4.5mm; }
+  li { margin: 0 0 1.2mm; }
+  li::marker { color: var(--mint-2); }
+  b, strong { font-weight: 800; }
+
+  /* обкладинка */
+  .cover { background: linear-gradient(165deg, #0f3a31 0%, #1c5e50 48%, #2a7d68 100%); color: #fff; padding: 20mm 17mm 0; overflow: hidden; height: 297mm; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 11pt; }
+  .brand i { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.14); display: grid; place-items: center; font-style: normal; }
+  .cover h1 { font-size: 34pt; line-height: 1.05; margin: 16mm 0 6mm; font-weight: 800; max-width: 160mm; }
+  .cover .lead { color: rgba(255,255,255,.82); font-size: 13pt; max-width: 140mm; }
+  .cover-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin: 4mm 0 10mm; }
+  .cover-facts div { border-top: 1.5px solid rgba(255,255,255,.3); padding-top: 3mm; font-size: 9.5pt; color: rgba(255,255,255,.8); }
+  .cover-facts b { display: block; font: 700 16pt/1.1 Unbounded, sans-serif; color: #fff; margin-bottom: 1mm; }
+  .stage { position: relative; flex: 1; min-height: 120mm; }
+  .laptop { position: absolute; left: 0; right: 22mm; bottom: 12mm; border-radius: 12px; background: #0b0f1a; padding: 9px; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+  .laptop img { display: block; width: 100%; height: 88mm; object-fit: cover; object-position: top left; border-radius: 5px; }
+  .phone { position: absolute; right: 0; bottom: 4mm; width: 52mm; border-radius: 26px; background: #0b0f1a; padding: 7px; box-shadow: 0 24px 50px rgba(0,0,0,.4); }
+  .phone img { display: block; width: 100%; border-radius: 20px; }
+
+  /* рамки скриншотів у тексті */
+  .shot { border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(34,40,61,.10); overflow: hidden; background: #fff; }
+  .shot img { display: block; width: 100%; }
+  .shot.dark { border-color: #1b2130; }
+  .mini-phone { border-radius: 18px; background: #11151f; padding: 4px; box-shadow: 0 10px 26px rgba(34,40,61,.18); }
+  .mini-phone img { display: block; width: 100%; border-radius: 14px; }
+  .crop img { height: var(--h); object-fit: cover; object-position: top; }
+  .cap { font-size: 8.5pt; color: var(--muted); margin-top: 2mm; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+  .split { display: grid; grid-template-columns: 1.35fr 1fr; gap: 7mm; align-items: start; }
+
+  /* ролі */
+  .role { border-radius: 12px; padding: 4mm 4.5mm; break-inside: avoid; }
+  .role h3 { display: flex; gap: 8px; align-items: center; }
+  .role .tag { font: 800 8pt Manrope; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.7); }
+  .r-owner { background: var(--mint-soft); } .r-admin { background: var(--sky-soft); } .r-doc { background: var(--peach-soft); }
+  .r-asst { background: var(--sand-soft); } .r-pat { background: var(--lilac-soft); }
+  .role ul { font-size: 9.5pt; }
+
+  /* модулі */
+  .mods { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm 7mm; }
+  .mod { break-inside: avoid; padding-bottom: 2.2mm; border-bottom: 1px solid var(--line); }
+  .mod h3 { font-size: 10.5pt; }
+  .mod p { font-size: 9.3pt; color: var(--muted); margin: 0; }
+
+  /* таблиці */
+  table { width: 100%; border-collapse: collapse; font-size: 9.3pt; }
+  th, td { text-align: left; padding: 2.2mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 800; font-size: 8.5pt; color: var(--muted); background: #f6f7fb; }
+  td.y { color: var(--mint); font-weight: 800; } td.n { color: #b0402a; font-weight: 700; } td.m { color: #8a6a12; font-weight: 700; }
+  tr { break-inside: avoid; }
+
+  .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .pc { border-radius: 12px; padding: 5mm; }
+  .pc.plus { background: var(--mint-soft); } .pc.minus { background: #f7f2ee; }
+  .pc h3 { margin-bottom: 3mm; }
+  .pc li { font-size: 9.5pt; }
+
+  /* фінанси */
+  .money-hero { border-radius: 16px; background: #10201c; color: #fff; padding: 8mm 8mm 7mm; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: center; }
+  .money-hero .label { color: rgba(255,255,255,.7); font-weight: 700; font-size: 10pt; }
+  .num-big { font-size: 22pt; white-space: nowrap; letter-spacing: -.02em; font-weight: 800; line-height: 1; margin: 2mm 0 1mm; color: #7be0b5; }
+  .num-big small { font-size: 13pt; color: #fff; font-weight: 600; }
+  .money-hero p { color: rgba(255,255,255,.78); font-size: 9.5pt; margin: 0; }
+  .bars { display: flex; flex-direction: column; gap: 2.5mm; }
+  .bar { display: grid; grid-template-columns: 29mm 1fr 19mm; gap: 2.5mm; align-items: center; font-size: 9pt; }
+  .bar span:nth-child(2) { height: 9px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: inherit; }
+  .bar b { text-align: right; }
+  .costs td:last-child, .costs th:last-child { text-align: right; white-space: nowrap; }
+  .costs .sum td { font-weight: 800; border-bottom: 0; background: var(--mint-soft); }
+  .costs.two td:first-child { width: 42%; } .costs.two td:last-child { white-space: normal; }
+  .note { font-size: 8.5pt; color: var(--muted); }
+  .pkg { border: 1.5px solid var(--line); border-radius: 12px; padding: 4.5mm; break-inside: avoid; }
+  .pkg.best { border-color: var(--mint-2); background: var(--mint-soft); }
+  .pkg .price { font: 700 17pt Unbounded, sans-serif; margin: 1mm 0 2mm; }
+  .pkg .price small { font: 600 9pt Manrope; color: var(--muted); }
+  .pkg ul { font-size: 9pt; }
+  .callout { border-left: 4px solid var(--mint-2); background: #f6f8fb; padding: 3.5mm 5mm; border-radius: 0 10px 10px 0; font-size: 9.8pt; }
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .steps div { counter-increment: s; font-size: 9.2pt; padding-top: 2mm; border-top: 2px solid var(--mint-2); }
+  .steps div::before { content: counter(s); font: 700 15pt Unbounded; color: var(--mint-2); display: block; margin-bottom: 1mm; }
+
+  /* один день */
+  .day { display: grid; grid-template-columns: 17mm 1fr; gap: 0 5mm; }
+  .day .t { font: 700 10.5pt Unbounded, sans-serif; color: var(--mint-2); padding: 2.1mm 0; border-top: 1px solid var(--line); }
+  .day .e { padding: 2.1mm 0; border-top: 1px solid var(--line); font-size: 9.4pt; line-height: 1.5; }
+  .day .e b { display: block; font-size: 10pt; margin-bottom: .3mm; }
+  .day .who { display: inline-block; font: 800 7.5pt Manrope; padding: 1px 7px; border-radius: 99px; margin-left: 4px; vertical-align: 1px; }
+  .w-o { background: var(--mint-soft); color: var(--mint); } .w-a { background: var(--sky-soft); color: var(--sky); } .w-d { background: var(--peach-soft); color: var(--peach); } .w-p { background: var(--lilac-soft); color: #5b46b8; } .w-s { background: #eef0f5; color: #4a5068; }
+
+  /* під вашу клініку */
+  .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-bottom: 3.5mm; }
+  .presets div { border: 1.5px solid var(--line); border-radius: 12px; padding: 2.6mm 4mm; font-size: 9pt; color: var(--muted); }
+  .presets div.best { border-color: var(--mint-2); background: var(--mint-soft); }
+  .presets b { display: block; font: 700 11pt Unbounded, sans-serif; color: var(--ink); margin-bottom: 1mm; }
+  .feats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; font-size: 8.6pt; }
+  .feats h3 { font-size: 9pt; color: var(--mint); margin-bottom: 1.5mm; }
+  .feats div div { padding: .45mm 0; display: flex; gap: 2mm; align-items: center; }
+  .feats i { flex: none; width: 15px; height: 9px; border-radius: 99px; background: #d7dbe6; position: relative; }
+  .feats i::after { content: ''; position: absolute; top: 1.5px; left: 1.5px; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+  .feats .on i { background: var(--mint-2); } .feats .on i::after { left: 7.5px; }
+  .month { border-radius: 16px; background: #10201c; color: #fff; padding: 4.5mm 6mm; display: grid; grid-template-columns: 52mm 1fr; gap: 7mm; align-items: center; }
+  .month .num-big { font-size: 30pt; }
+  .month p { color: rgba(255,255,255,.8); font-size: 9.5pt; margin: 0; }
+  .month ul { font-size: 9.3pt; color: rgba(255,255,255,.88); }
+  .month li::marker { color: #7be0b5; }
+  .weeks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin-top: 4mm; }
+  .weeks div { border-top: 2px solid var(--mint-2); padding-top: 2mm; font-size: 9pt; color: var(--muted); }
+  .weeks b { display: block; color: var(--ink); font-size: 9.5pt; }
+  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 7mm; }
+  .why div { font-size: 9.5pt; padding-left: 7mm; position: relative; }
+  .why div::before { content: '✓'; position: absolute; left: 0; top: 0; width: 5mm; height: 5mm; border-radius: 50%; background: var(--mint-soft); color: var(--mint); font-weight: 800; font-size: 8pt; display: grid; place-items: center; }
+  .why b { display: block; }
+  .price-box { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .price-box > div { border-radius: 12px; padding: 4.5mm 5mm; }
+  .price-box .a { background: var(--mint-soft); } .price-box .b { background: #f6f8fb; border: 1px solid var(--line); }
+  .price-box .v { font: 700 15pt Unbounded, sans-serif; margin: 1mm 0; }
+
+  @page { size: A4; margin: 0; }
+  @media screen { body { padding: 10mm 0; } .sheet { box-shadow: 0 2px 18px rgba(34,40,61,.08); margin-bottom: 8mm; } }
+  /* shadows become black boxes in many PDF viewers (phones, Telegram), so print without them */
+  @media print { html, body { background: #fff; } *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; filter: none !important; } .shot { border-color: #d5d9e4; } }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- 1. Обкладинка -->
+<section class="sheet cover">
+  <div class="brand"><i>🦷</i> ClinicCRM</div>
+  <h1>Уся клініка в одній програмі — від запису до знімків КТ</h1>
+  <p class="lead">Розклад, картки пацієнтів, зубна формула, плани лікування, гроші, зарплата, склад, знімки і КТ прямо в браузері, нагадування пацієнтам і особистий кабінет пацієнта. Працює на комп'ютері, планшеті й телефоні.</p>
+  <div class="cover-facts">
+    <div><b>5 ролей</b>власник, адміністратор, лікар, асистент — і пацієнт у своєму кабінеті</div>
+    <div><b>30+ модулів</b>вмикаються й вимикаються під вашу клініку</div>
+    <div><b>Ваші дані</b>на вашому сервері, зашифровані, з щоденними копіями</div>
+  </div>
+  <div class="stage">
+    <div class="laptop"><img src="screens/pc-home.png" alt="Головна сторінка на комп'ютері"></div>
+    <div class="phone"><img src="screens/m-portal.png" alt="Кабінет пацієнта на телефоні"></div>
+  </div>
+</section>
+
+<!-- 2. Для чого -->
+<section class="sheet">
+  <div class="kicker">Для чого</div>
+  <h2>Одна програма замість зошита, Excel, Viber-чатів і окремої програми для знімків</h2>
+  <p class="lead">ClinicCRM зроблена саме для стоматології: зуби, поверхні, плани лікування, акти, відсотки лікарів, КТ. Усе пов'язане між собою — запис стає візитом, візит стає актом, акт рахує гроші й зарплату, а знімок лягає в картку.</p>
+
+  <div class="grid2" style="margin-bottom:5mm">
+    <div>
+      <h3>Що змінюється для клініки</h3>
+      <ul>
+        <li><b>Менше неявок.</b> Нагадування в Telegram, Viber або SMS напередодні; пацієнт підтверджує кнопкою.</li>
+        <li><b>Гроші під контролем.</b> Кожна оплата, борг, витрата й каса — видно за день, місяць, рік.</li>
+        <li><b>Зарплата рахується сама</b> — з відсотків лікарів і годин адміністратора.</li>
+        <li><b>Знімки не губляться.</b> Рентген і КТ з апарата одразу в картці; КТ відкривається в браузері, навіть на телефоні.</li>
+        <li><b>Пацієнт бачить свій план і рахунок</b> — менше дзвінків «скільки я винен» і «коли мені приходити».</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Кому підійде</h3>
+      <ul>
+        <li>Приватна стоматологія на <b>1–15 крісел</b>.</li>
+        <li>Клініка, де є КТ / ОПТГ або рентген, і знімки зараз живуть окремо.</li>
+        <li>Власник хоче бачити гроші й завантаження лікарів без бухгалтера поруч.</li>
+        <li>Кілька лікарів з різними відсотками й графіками.</li>
+      </ul>
+      <h3 style="margin-top:4mm">Кому менше підійде</h3>
+      <ul>
+        <li>Мережі на десятки філій з окремою бухгалтерією.</li>
+        <li>Тим, кому критично потрібні е-рецепти й направлення в eHealth уже зараз (див. «Мінуси»).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="split">
+    <div class="shot crop" style="--h:58mm"><img src="screens/pc-schedule.png" alt="Розклад"></div>
+    <div>
+      <h3>Розклад, з якого все починається</h3>
+      <p style="font-size:9.5pt;color:var(--muted)">Колонки лікарів, вільні вікна, статуси «чекаємо → прийшов → у кріслі → завершено», захист від накладок, лист очікування. Пацієнт, що не прийшов за 20 хвилин, позначається сам. Без інтернету розклад лишається відкритим.</p>
+      <div class="mini-phone crop" style="width:30mm;margin-top:3mm;--h:40mm"><img src="screens/m-schedule.png" alt="Розклад на телефоні"></div>
+    </div>
+  </div>
+  <div class="foot"><span>ClinicCRM</span><span>2</span></div>
+</section>
+
+<!-- День клініки -->
+<section class="sheet">
+  <div class="kicker">Як це виглядає</div>
+  <h2>Один звичайний день клініки з ClinicCRM</h2>
+  <p class="lead">Щоб було зрозуміло без технічних слів — ось що відбувається протягом дня і хто що робить у програмі.</p>
+  <div class="day">
+    <div class="t">08:30</div><div class="e"><b>Власник ще вдома <span class="who w-o">власник</span></b>Відкриває програму на телефоні: учорашня виручка, 18 записів на сьогодні, хто з лікарів працює, у кого з пацієнтів борг.</div>
+    <div class="t">09:00</div><div class="e"><b>Рецепція бачить, хто підтвердив <span class="who w-a">адміністратор</span></b>Більшість пацієнтів уже натиснули «Підтверджую» в Telegram. Двом, хто не відповів, адміністратор дзвонить — текст і номер уже готові.</div>
+    <div class="t">09:30</div><div class="e"><b>Пацієнт у кріслі <span class="who w-d">лікар</span></b>Лікар відкриває картку: зубна формула, минулі візити, алергії. КТ відкривається прямо на комп'ютері в кабінеті, план лікування показує пацієнту на 3D-моделі.</div>
+    <div class="t">09:50</div><div class="e"><b>Знімок сам у картці <span class="who w-s">програма</span></b>Зробили прицільний знімок — через хвилину він уже в картці пацієнта. Ніхто не шукає файл і не несе флешку.</div>
+    <div class="t">10:00</div><div class="e"><b>Нагадування на завтра <span class="who w-s">програма</span></b>Бот сам надсилає нагадування всім, хто записаний на завтра, — у Telegram, Viber чи SMS, як обрав пацієнт.</div>
+    <div class="t">10:40</div><div class="e"><b>Акт і оплата <span class="who w-d">лікар</span> <span class="who w-a">адміністратор</span></b>Лікар закриває акт — зарплата лікаря нараховується, матеріали списуються зі складу. Адміністратор приймає оплату, друкує акт і за потреби видає фіскальний чек.</div>
+    <div class="t">13:00</div><div class="e"><b>Скасування — не дірка в розкладі <span class="who w-a">адміністратор</span></b>Пацієнт переніс візит — лікарю одразу приходить пуш на телефон. Програма підказує, хто з листа очікування хотів саме цей час, — один дзвінок, і місце зайняте.</div>
+    <div class="t">16:00</div><div class="e"><b>Пацієнт удома <span class="who w-p">пацієнт</span></b>Відкриває свій кабінет за посиланням: наступний візит, план лікування, скільки сплачено, знімки, які показав лікар. Не дзвонить у клініку з питанням «скільки я винен».</div>
+    <div class="t">19:00</div><div class="e"><b>Підсумок дня <span class="who w-o">власник</span></b>Каса, виконані роботи, хто не прийшов, завантаження лікарів. Наприкінці місяця — зарплата одним звітом і Excel для бухгалтера.</div>
+  </div>
+  <div class="callout" style="margin-top:5mm"><b>Що це дає:</b> менше неявок і порожніх вікон, менше дзвінків і паперу, жоден знімок чи борг не губиться, а власник бачить клініку з будь-якого місця.</div>
+  <div class="foot"><span>ClinicCRM</span><span>3</span></div>
+</section>
+
+<!-- 3. Ролі -->
+<section class="sheet">
+  <div class="kicker">Хто що робить</div>
+  <h2>Кожен бачить своє — і нічого зайвого</h2>
+  <p class="lead">Права налаштовуються для кожної ролі й кожної людини. Адміністратор не бачить медкарту, лікар — чужу зарплату, пацієнт — лише себе.</p>
+  <div class="grid2">
+    <div class="role r-owner"><h3>Власник <span class="tag">усе</span></h3>
+      <ul><li>Головна: скільки візитів, хто в кріслі, каса, борги — за 5 секунд.</li><li>Звіти й P&amp;L по місяцях, рентабельність, найприбутковіші послуги.</li><li>Зарплата, прайс, команда, права, налаштування, журнал дій.</li></ul></div>
+    <div class="role r-admin"><h3>Адміністратор <span class="tag">рецепція</span></h3>
+      <ul><li>Записує, переносить, відмічає «прийшов».</li><li>Приймає оплату в потрібну касу, друкує акт і згоди.</li><li>Нагадування на завтра одним списком, розсилки, дзвінки.</li></ul></div>
+    <div class="role r-doc"><h3>Лікар <span class="tag">кабінет</span></h3>
+      <ul><li>Свій день, картка, зубна формула, 3D; пуш, коли записали чи скасували пацієнта.</li><li>План лікування з цінами, акт виконаних робіт, медкарта 043/о.</li><li>Знімки і КТ: панорама, 3 площини, лінійка в мм, нотатки.</li></ul></div>
+    <div class="role r-asst"><h3>Асистент <span class="tag">допомога</span></h3>
+      <ul><li>Бачить розклад, веде склад матеріалів.</li><li>Задачі на дошці: «зробити → в роботі → готово».</li><li>Замовлення в зуботехнічну лабораторію.</li></ul></div>
+    <div class="role r-pat" style="grid-column: span 2"><h3>Пацієнт <span class="tag">особистий кабінет</span></h3>
+      <ul><li>Відкриває посилання з SMS чи QR-коду, вводить дату народження — і бачить наступний візит, план лікування з прогресом, скільки сплачено й скільки лишилось, знімки, які лікар позначив «Пацієнту». Сам обирає, як нагадувати: Telegram, Viber, SMS чи дзвінок.</li></ul></div>
+  </div>
+  <div class="grid3" style="margin-top:5mm;align-items:end;padding:0 8mm">
+    <div><div class="mini-phone crop" style="--h:62mm"><img src="screens/m-doctor-home.png" alt="Телефон лікаря"></div><div class="cap">Лікар з телефона: свій день</div></div>
+    <div><div class="mini-phone crop" style="--h:62mm"><img src="screens/m-admin-reminders.png" alt="Нагадування"></div><div class="cap">Адміністратор: нагадування на завтра</div></div>
+    <div><div class="mini-phone crop" style="--h:62mm"><img src="screens/m-portal.png" alt="Кабінет пацієнта"></div><div class="cap">Пацієнт: свій кабінет</div></div>
+  </div>
+  <div class="foot"><span>ClinicCRM</span><span>4</span></div>
+</section>
+
+<!-- 4. Функції -->
+<section class="sheet">
+  <div class="kicker">Функціонал</div>
+  <h2>Що вміє програма</h2>
+  <div class="mods">
+    <div class="mod"><h3>Картка пацієнта</h3><p>Контакти, алергії, звідки прийшов, згоди з підписом на планшеті, історія візитів, роботи, гроші, знімки, страховий поліс.</p></div>
+    <div class="mod"><h3>Зубна формула і 3D</h3><p>Кілька станів на зуб і поверхні, молочні зуби, план прямо зі схеми; 3D-модель щелеп для пояснення пацієнту.</p></div>
+    <div class="mod"><h3>Плани лікування</h3><p>Етапи з цінами, шаблони планів, друк для пацієнта; виконане відмічається з акта.</p></div>
+    <div class="mod"><h3>Медкарта 043/о</h3><p>Анамнез, записи візитів, друк офіційної форми. Правка запису — лише в день створення.</p></div>
+    <div class="mod"><h3>Акти й оплати</h3><p>Акт за прайсом, знижки (зокрема військовим), передоплата, борг, сторно. Друк акта.</p></div>
+    <div class="mod"><h3>Каси</h3><p>Готівка, термінал, рахунок, валюта; інкасація, переміщення, обмін; фіскальні чеки Checkbox (ПРРО).</p></div>
+    <div class="mod"><h3>Оплата за QR</h3><p>monobank: пацієнт сканує QR і платить карткою, Apple Pay, Google Pay — оплата зараховується сама.</p></div>
+    <div class="mod"><h3>Зарплата</h3><p>Відсотки лікарів (різні по напрямках, з датою дії), ставка адміністратора, години. Excel.</p></div>
+    <div class="mod"><h3>Звіти</h3><p>Виручка, прибуток, витрати, P&amp;L по місяцях, лікарі, неявки, джерела пацієнтів, оцінки. Excel.</p></div>
+    <div class="mod"><h3>Склад</h3><p>Залишки, «закінчується», надходження; норми на послугу — матеріали списуються самі після акта.</p></div>
+    <div class="mod"><h3>Нагадування й розсилки</h3><p>Telegram-бот, Viber, SMS; профогляд через N місяців; привітання з днем народження; опитування після візиту.</p></div>
+    <div class="mod"><h3>Телефонія Binotel</h3><p>Під час дзвінка — картка пацієнта на екрані; пропущені — «Передзвонити» одним кліком.</p></div>
+    <div class="mod"><h3>Лабораторія</h3><p>Замовлення технікові: робота, зуби, колір, примірка, строк, вартість; прострочені — червоним.</p></div>
+    <div class="mod"><h3>Задачі й консиліум</h3><p>Дошка доручень команди; обговорення випадку і посилання «лише перегляд» для колеги з іншої клініки.</p></div>
+    <div class="mod"><h3>Страхові компанії</h3><p>Поліс у картці, рахунки страховій «надіслано → оплачено».</p></div>
+    <div class="mod"><h3>Фото й колажі</h3><p>Обрізка, поворот, яскравість, позначки; порівняння «до / після»; фотопротокол.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:4mm">
+    <div class="shot crop" style="--h:40mm"><img src="screens/pc-card.png" alt="Картка пацієнта"></div>
+    <div class="shot crop" style="--h:40mm"><img src="screens/pc-reports.png" alt="Звіти"></div>
+  </div>
+  <div class="foot"><span>ClinicCRM</span><span>5</span></div>
+</section>
+
+<!-- 5. КТ -->
+<section class="sheet">
+  <div class="kicker">Знімки і КТ</div>
+  <h2>КТ відкривається в браузері — без окремої програми й флешок</h2>
+  <p class="lead">Лікар відкриває КТ пацієнта з будь-якого комп'ютера клініки або з телефона. Знімки з рентгена й КТ потрапляють у картку самі.</p>
+  <div class="shot dark crop" style="margin-bottom:4mm;--h:88mm"><img src="screens/pc-ct-pano.png" alt="Панорама з КТ"></div>
+  <div class="grid2">
+    <div>
+      <h3>Переглядач</h3>
+      <ul style="font-size:9.5pt">
+        <li><b>Зрізи, 3 площини</b> (аксіальна, корональна, сагітальна) з перехрестям.</li>
+        <li><b>Панорама за дугою щелепи</b> — лікар ставить 5–8 точок, програма будує ОПТГ і поперечний зріз у будь-якому місці.</li>
+        <li><b>Вікна</b> «Кістка / Зуби / М'які тканини», інверсія.</li>
+        <li><b>Лінійка в мм, кут, стрілка, нотатка</b> — з іменем автора, зберігаються в картці.</li>
+        <li>Стиснені DICOM (JPEG 2000, JPEG-LS, RLE): перевірено на справжніх відкритих зразках КТ і рентгену.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Знімки з апарата — самі</h3>
+      <ul style="font-size:9.5pt">
+        <li>На комп'ютер з програмою апарата ставиться маленький <b>агент</b>.</li>
+        <li>Він бере нові знімки з папки експорту або приймає їх «як PACS» по мережі.</li>
+        <li>Прізвище + дата народження збіглися — знімок одразу в картці. Ні — у списку «Нерозібрані знімки», де його призначають одним кліком.</li>
+        <li>Нічого не видаляє в програмі апарата; без інтернету — чекає й досилає.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:5mm">
+    <div class="shot dark"><img style="height:30mm;object-fit:cover;object-position:top" src="screens/pc-ct-mpr.png" alt="3 площини"></div>
+    <div class="shot"><img style="height:30mm;object-fit:cover;object-position:top" src="screens/pc-inbox.png" alt="Нерозібрані знімки"></div>
+    <div class="shot"><img style="height:30mm;object-fit:cover;object-position:top" src="screens/pc-settings-imaging.png" alt="Підключення апарата"></div>
+  </div>
+  <div class="foot"><span>ClinicCRM</span><span>6</span></div>
+</section>
+
+<!-- 6. Безпека + переваги/мінуси -->
+<section class="sheet">
+  <div class="kicker">Безпека</div>
+  <h2>Медичні дані захищені</h2>
+  <div class="grid3" style="margin-bottom:8mm;font-size:9.3pt">
+    <div><h3>Шифрування</h3>Знімки й КТ на диску — AES-256. Ключі інтеграцій — теж. Лише HTTPS.</div>
+    <div><h3>Входи</h3>Паролі від 10 символів, блок після 10 спроб, двофакторний вхід (Google Authenticator), список пристроїв.</div>
+    <div><h3>Журнал дій</h3>Хто що відкривав, змінював, вивантажував. Кожне відкриття медкарти й знімка записується.</div>
+    <div><h3>Копії</h3>Щодня база + знімки, 30 днів; окремо — копія поза сервером.</div>
+    <div><h3>Кабінет пацієнта</h3>Вхід за датою народження; 5 помилок — блок на 30 хв; доступ закривається одним кліком.</div>
+    <div><h3>Право на видалення</h3>Персональні дані знеособлюються на вимогу; медична документація лишається, як вимагає закон.</div>
+  </div>
+
+  <div class="kicker">Чесно</div>
+  <h2>Переваги і мінуси</h2>
+  <div class="pros-cons">
+    <div class="pc plus"><h3>Переваги</h3><ul>
+      <li><b>Зроблена під вашу клініку</b> — і далі змінюється під вас, а не під тисячу інших клієнтів. Перший місяць — будь-які доробки.</li>
+      <li><b>Усе вмикається за потреби</b> — зайві функції просто вимкнені й не заважають.</li>
+      <li><b>Без обмежень на команду</b>: новий лікар чи асистент — просто запрошення посиланням.</li>
+      <li><b>Дані ваші</b>: власний сервер, повне вивантаження в Excel у будь-який момент.</li>
+      <li><b>КТ, панорама й імпорт з апарата</b> — у самій програмі.</li>
+      <li><b>Кабінет пацієнта</b>, Telegram-бот, Viber/SMS, Checkbox, monobank, Binotel — уже підключаються.</li>
+      <li>Працює на телефоні як застосунок: лікарю приходять пуш-сповіщення про пацієнтів, розклад доступний і без інтернету.</li>
+      <li>Пряма розмова з розробником: зміни — за дні, не «в наступному релізі».</li>
+    </ul></div>
+    <div class="pc minus"><h3>Мінуси й обмеження</h3><ul>
+      <li><b>Немає eHealth</b> (е-рецепти, направлення): потрібна державна сертифікація МІС — окремий проєкт.</li>
+      <li><b>Немає онлайн-запису</b> з сайту — свідоме рішення; можна додати.</li>
+      <li><b>Підтримує одна людина</b>, а не компанія зі штатом підтримки. Код і інструкції лишаються у вас, тож програму може підхопити інший розробник.</li>
+      <li>Нова програма: перші тижні роботи — період, коли знаходяться дрібниці під ваші процеси.</li>
+      <li>Імпорт з апарата ще треба перевірити саме на вашому апараті при встановленні.</li>
+      <li>Сервер оплачується окремо щомісяця — ви платите хостингу напряму (див. «Витрати»).</li>
+    </ul></div>
+  </div>
+  <div class="foot"><span>ClinicCRM</span><span>7</span></div>
+</section>
+
+<!-- 7. Порівняння -->
+<section class="sheet">
+  <div class="kicker">Порівняння</div>
+  <h2>ClinicCRM і Cliniccards</h2>
+  <p class="lead">Cliniccards — популярна українська програма для стоматологій, хороший орієнтир. Дані про неї — з її сайту станом на грудень 2026.</p>
+  <table>
+    <thead><tr><th style="width:34%">Що</th><th style="width:33%">ClinicCRM</th><th>Cliniccards</th></tr></thead>
+    <tbody>
+      <tr><td>Де дані</td><td class="y">Ваш сервер, повне вивантаження</td><td class="m">Сервери сервісу</td></tr>
+      <tr><td>Розклад, картки, плани, звіти, зарплата, склад, задачі</td><td class="y">Є</td><td class="y">Є</td></tr>
+      <tr><td>Зубна формула з поверхнями, 3D-модель</td><td class="y">Є</td><td class="m">Формула є; 3D — не заявлено</td></tr>
+      <tr><td>КТ у браузері</td><td class="y">Є: 3 площини, панорама за дугою, лінійка</td><td class="y">Є (перегляд КТ у браузері й на телефоні)</td></tr>
+      <tr><td>Знімки з апарата автоматично</td><td class="y">Агент: папка або DICOM-приймач</td><td class="m">Не заявлено</td></tr>
+      <tr><td>Кабінет пацієнта</td><td class="y">Є</td><td class="m">Не заявлено</td></tr>
+      <tr><td>Нагадування Telegram / Viber / SMS</td><td class="y">Є, пацієнт обирає канал</td><td class="m">«Автоматичні нагадування», канали не вказані</td></tr>
+      <tr><td>Фіскальні чеки Checkbox, QR monobank, Binotel</td><td class="y">Є</td><td class="m">Не заявлено</td></tr>
+      <tr><td>Онлайн-запис із сайту</td><td class="n">Ні (можна додати)</td><td class="y">Є</td></tr>
+      <tr><td>eHealth (е-рецепти)</td><td class="n">Ні</td><td class="y">Через партнера Health24</td></tr>
+      <tr><td>Кількість готових звітів</td><td class="m">Основні + P&amp;L, Excel</td><td class="y">«Понад 40»</td></tr>
+      <tr><td>Зміни під клініку</td><td class="y">Так, напряму з розробником</td><td class="n">Як у всіх клієнтів</td></tr>
+      <tr><td>Підтримка</td><td class="m">Розробник (1 людина)</td><td class="y">Компанія</td></tr>
+    </tbody>
+  </table>
+  <div class="callout" style="margin-top:6mm"><b>Коротко:</b> Cliniccards — зрілий сервіс «для всіх», з eHealth і онлайн-записом. ClinicCRM — ваша власна програма, сильніша у знімках і КТ, звʼязку з пацієнтом і касі, з даними на вашому сервері.</div>
+  <div class="foot"><span>ClinicCRM</span><span>8</span></div>
+</section>
+
+<!-- Під вашу клініку -->
+<section class="sheet">
+  <div class="kicker">Під вашу клініку</div>
+  <h2>Нічого не обов'язкове — і все можна змінити</h2>
+  <p class="lead" style="margin-bottom:5mm">Функцій багато, але кожна клініка бере лише своє. Власник вмикає й вимикає їх у налаштуваннях будь-коли — вимкнене зникає з меню.</p>
+  <div class="presets">
+    <div><b>Мінімум</b>Розклад, картки, оплати — нічого зайвого.</div>
+    <div class="best"><b>Стандарт</b>Те, що потрібно більшості клінік.</div>
+    <div><b>Усе</b>Кожна функція увімкнена — зайве вимкнете пізніше.</div>
+  </div>
+  <div class="feats">
+    <div><h3>Пацієнти й лікування</h3><div class="on"><i></i>Плани лікування</div><div class="on"><i></i>Шаблони планів</div><div class="on"><i></i>Медкарта 043/о</div><div class="on"><i></i>Знімки і КТ</div><div><i></i>Знімки з апарата</div><div class="on"><i></i>3D-модель щелеп</div><div class="on"><i></i>Фоторедактор і колажі</div><div class="on"><i></i>Підпис згоди на планшеті</div><div class="on"><i></i>Кабінет пацієнта</div></div>
+    <div><h3>Розклад і команда</h3><div class="on"><i></i>Лист очікування</div><div class="on"><i></i>Авто «не прийшов»</div><div><i></i>Розклад без інтернету</div><div class="on"><i></i>Задачі</div><div class="on"><i></i>Консиліум</div><div class="on"><i></i>Лабораторія</div><div class="on"><i></i>Знижка військовим</div><div class="on"><i></i>Пуш-сповіщення лікарям</div></div>
+    <div><h3>Зв'язок з пацієнтами</h3><div class="on"><i></i>Нагадування</div><div><i></i>Telegram-бот</div><div><i></i>SMS</div><div><i></i>Viber</div><div class="on"><i></i>Профогляд через N міс.</div><div><i></i>Опитування після візиту</div><div class="on"><i></i>Розсилки й привітання</div><div><i></i>Телефонія Binotel</div></div>
+    <div><h3>Гроші й облік</h3><div class="on"><i></i>Кілька кас</div><div class="on"><i></i>Витрати й прибуток</div><div class="on"><i></i>Зарплата</div><div><i></i>Склад матеріалів</div><div><i></i>Фіскальні чеки (ПРРО)</div><div><i></i>Оплата monobank</div><div><i></i>Страхові компанії</div><div class="on"><i></i>Звідки пацієнти</div></div>
+  </div>
+  <p class="note" style="margin:1.5mm 0 0">Зелений перемикач — увімкнено в наборі «Стандарт». Розклад, пацієнти, каса й команда працюють завжди.</p>
+
+  <h3 style="margin-top:4mm">Перший місяць — будь-які доробки під вас</h3>
+  <div class="month">
+    <div><div class="num-big">1 <small>місяць</small></div><p>Ви — перша стоматологія, з якою ми запускаємо ClinicCRM. Тому перший місяць після запуску змінюємо й доробляємо все, що потрібно саме вашій клініці.</p></div>
+    <ul>
+      <li><b>Назви й тексти</b> — розділи, статуси, шаблони нагадувань вашими словами.</li>
+      <li><b>Документи</b> — ваші бланки згод, актів і планів лікування для друку.</li>
+      <li><b>Картка й прайс</b> — нові поля, ваші послуги, знижки, відсотки лікарів.</li>
+      <li><b>Нові можливості</b> — звіт, розділ чи кнопка, яких бракує у вашій роботі.</li>
+    </ul>
+  </div>
+  <div class="weeks">
+    <div><b>Тиждень 1</b>Запуск, перенесення даних, навчання команди.</div>
+    <div><b>Тиждень 2</b>Збираємо ваші зауваження, перші зміни.</div>
+    <div><b>Тиждень 3</b>Доробки: документи, звіти, нові поля.</div>
+    <div><b>Тиждень 4</b>Останні правки — програма працює так, як вам треба.</div>
+  </div>
+  <div class="callout" style="margin-top:4mm"><b>Навчання входить у запуск:</b> кожному — його частина програми, 30–40 хвилин на людину; перший тиждень — на зв'язку щодня.</div>
+  <div class="foot"><span>ClinicCRM</span><span>9</span></div>
+</section>
+
+<!-- 8. Фінанси -->
+<section class="sheet">
+  <div class="kicker">Витрати</div>
+  <h2>Що оплачується окремо щомісяця</h2>
+  <p class="lead">Програма працює на власному сервері клініки в ЄС. Сервер, копії й домен ви оплачуєте постачальнику напряму — це ваше, а не моя щомісячна підписка. Орієнтовну вартість під обсяг вашого архіву знімків узгодимо окремо.</p>
+
+  <div class="money-hero">
+    <div>
+      <div class="label">Щомісяця, обов'язково</div>
+      <div class="num-big">Сервер <small>+ копії + домен</small></div>
+      <p>Невелика фіксована сума за хостинг. Не залежить від кількості лікарів і пацієнтів — лише від обсягу архіву знімків і КТ.</p>
+    </div>
+    <div>
+      <h3>Що це покриває</h3>
+      <ul style="font-size:9.3pt">
+        <li><b>Сервер у ЄС</b> — тут працює програма і зберігаються дані й знімки.</li>
+        <li><b>Копія поза сервером</b> — щоденний бекап бази й знімків.</li>
+        <li><b>Домен і HTTPS</b> — адреса вашої програми.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="note" style="margin-top:3mm">Сервер замовляємо під обсяг вашого архіву знімків; коли КТ стане більше, диск розширюється за кілька кроків. Конкретного постачальника (наприклад, Hetzner чи Contabo) і тариф підбираємо разом, рахунок — на вашу картку напряму.</p>
+
+  <h3 style="margin-top:5mm">За бажанням — платите сервісам напряму</h3>
+  <table class="costs two">
+    <tbody>
+      <tr><td><b>Telegram-бот</b> для нагадувань</td><td>безкоштовно</td></tr>
+      <tr><td><b>SMS / Viber</b> через TurboSMS</td><td>за тарифом сервісу</td></tr>
+      <tr><td><b>Фіскальні чеки Checkbox</b> (ПРРО)</td><td>за тарифом сервісу</td></tr>
+      <tr><td><b>IP-телефонія Binotel</b></td><td>за тарифом сервісу</td></tr>
+      <tr><td><b>Оплата за QR monobank</b></td><td>відсоток банку з кожної оплати</td></tr>
+    </tbody>
+  </table>
+  <div class="callout" style="margin-top:4mm"><b>Платите лише за те, що вмикаєте.</b> Ціни сторонніх сервісів орієнтовні, точні — у їхніх кабінетах.</div>
+  <div class="foot"><span>ClinicCRM</span><span>10</span></div>
+</section>
+
+<!-- Підсумок -->
+<section class="sheet">
+  <div class="kicker">Підсумок</div>
+  <h2>Через тиждень клініка працює в ClinicCRM</h2>
+  <p class="lead">Ваша власна програма: розклад, картки, КТ, кабінет пацієнта, каса й нагадування вже всередині — і розробник, який перший місяць доробляє її саме під вашу клініку.</p>
+  <h3 style="margin-top:6mm">Як запускаємо</h3>
+  <div class="steps">
+    <div><b>Сервер і домен</b><br>Замовляємо, налаштовую HTTPS і щоденні копії. 1 день.</div>
+    <div><b>Дані клініки</b><br>Прайс, лікарі, відсотки, графіки; перенесення бази пацієнтів з Excel. 2–3 дні.</div>
+    <div><b>Апарат і сервіси</b><br>Агент знімків на ПК з рентгеном / КТ; Telegram, SMS, Checkbox — за бажанням.</div>
+    <div><b>Навчання</b><br>По 30–40 хв для адміністраторів і лікарів; перший тиждень — на звʼязку щодня.</div>
+  </div>
+
+  <h3 style="margin-top:8mm">Чому варто спробувати</h3>
+  <div class="why">
+    <div><b>Уже працює</b>Кожен екран у цьому документі — справжня програма, а не макет.</div>
+    <div><b>Зроблена для стоматології</b>Зуби й поверхні, плани, акти, відсотки лікарів, КТ.</div>
+    <div><b>Лише потрібне</b>Функції вмикаєте самі — зайве не заважає.</div>
+    <div><b>Змінюється під вас</b>Перший місяць — будь-які доробки й правки.</div>
+    <div><b>Ваші дані</b>Власний сервер у ЄС, шифрування, щоденні копії, вивантаження в Excel.</div>
+    <div><b>Пряма розмова з розробником</b>Зміни за дні, а не «в наступному оновленні».</div>
+  </div>
+
+  <h3 style="margin-top:8mm">Щомісячні витрати</h3>
+  <div class="price-box">
+    <div class="a"><span class="note">Сервер, резервні копії, домен — щомісяця</span><div class="v">Напряму хостингу</div><span style="font-size:9.3pt">Фіксована сума постачальнику, під обсяг вашого архіву знімків.</span></div>
+    <div class="b"><span class="note">Як платите</span><div class="v">Це ваше</div><span style="font-size:9.3pt">Сума не залежить від кількості лікарів і пацієнтів.</span></div>
+  </div>
+
+  <div class="callout" style="margin-top:8mm">
+    <b>Наступний крок.</b> Обираємо дату старту — і за тиждень клініка працює в ClinicCRM.
+  </div>
+  <div class="foot"><span>ClinicCRM</span><span>11</span></div>
+</section>
+
+</div>
+</body>
+</html>

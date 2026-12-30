@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoService — програма для вашого автосервісу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1c2436; --muted: #5b637d; --line: #e2e6f1; --paper: #ffffff; --bg: #eef1f7;
+    --blue: #214a8c; --blue-2: #3f7fe0; --blue-soft: #e9f0fe;
+    --orange: #c2601f; --orange-soft: #fdeee1; --teal: #1a7d6e; --teal-soft: #e4f6f1;
+    --sand-soft: #fbf4e2; --lilac-soft: #ecedfd;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; font: 500 10.5pt/1.55 Manrope, system-ui, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc { width: 210mm; margin: 0 auto; background: var(--paper); }
+  .sheet { padding: 16mm 17mm 14mm; break-after: page; position: relative; min-height: 297mm; }
+  .sheet:last-child { break-after: auto; }
+  h1, h2, h3, .num-big { font-family: Unbounded, Manrope, sans-serif; letter-spacing: -0.01em; }
+  h2 { font-size: 19pt; line-height: 1.15; margin: 0 0 4mm; font-weight: 700; }
+  h3 { font-size: 11.5pt; margin: 0 0 1.5mm; font-weight: 700; }
+  p { margin: 0 0 3mm; max-width: 165mm; }
+  .lead { font-size: 12pt; color: var(--muted); max-width: 150mm; margin-bottom: 7mm; }
+  .kicker { font-weight: 800; color: var(--blue-2); font-size: 9.5pt; margin-bottom: 2mm; display: flex; gap: 6px; align-items: center; }
+  .kicker::before { content: ''; width: 18px; height: 3px; border-radius: 2px; background: var(--blue-2); }
+  .foot { position: absolute; left: 17mm; right: 17mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 8pt; color: #9aa0b8; }
+  ul { margin: 0; padding-left: 4.5mm; }
+  li { margin: 0 0 1.2mm; }
+  li::marker { color: var(--blue-2); }
+  b, strong { font-weight: 800; }
+
+  /* обкладинка */
+  .cover { background: linear-gradient(165deg, #0e2449 0%, #214a8c 52%, #2c63b0 100%); color: #fff; padding: 20mm 17mm 0; overflow: hidden; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 11pt; }
+  .brand i { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.14); display: grid; place-items: center; font-style: normal; }
+  .cover h1 { font-size: 34pt; line-height: 1.05; margin: 16mm 0 6mm; font-weight: 800; max-width: 165mm; }
+  .cover .lead { color: rgba(255,255,255,.82); font-size: 13pt; max-width: 145mm; }
+  .cover-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin: 4mm 0 10mm; }
+  .cover-facts div { border-top: 1.5px solid rgba(255,255,255,.3); padding-top: 3mm; font-size: 9.5pt; color: rgba(255,255,255,.8); }
+  .cover-facts b { display: block; font: 700 16pt/1.1 Unbounded, sans-serif; color: #fff; margin-bottom: 1mm; }
+  .stage { position: relative; flex: 1; min-height: 120mm; }
+  .laptop { position: absolute; left: 0; right: 0; bottom: -6mm; border-radius: 12px 12px 0 0; background: #0b0f1a; padding: 10px 10px 0; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+  .laptop img { display: block; width: 100%; border-radius: 5px 5px 0 0; }
+
+  /* рамки скриншотів у тексті */
+  .shot { border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(28,36,54,.10); overflow: hidden; background: #fff; }
+  .shot img { display: block; width: 100%; }
+  .crop img { height: var(--h); object-fit: cover; object-position: top; }
+  .cap { font-size: 8.5pt; color: var(--muted); margin-top: 2mm; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+  .split { display: grid; grid-template-columns: 1.35fr 1fr; gap: 7mm; align-items: start; }
+
+  /* ролі */
+  .role { border-radius: 12px; padding: 4mm 4.5mm; break-inside: avoid; }
+  .role h3 { display: flex; gap: 8px; align-items: center; }
+  .role .tag { font: 800 8pt Manrope; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.7); }
+  .r-owner { background: var(--blue-soft); } .r-mgr { background: var(--teal-soft); } .r-master { background: var(--orange-soft); }
+  .r-store { background: var(--sand-soft); } .r-cash { background: var(--lilac-soft); }
+  .role ul { font-size: 9.5pt; }
+
+  /* модулі */
+  .mods { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm 7mm; }
+  .mod { break-inside: avoid; padding-bottom: 2.2mm; border-bottom: 1px solid var(--line); }
+  .mod h3 { font-size: 10.5pt; }
+  .mod p { font-size: 9.3pt; color: var(--muted); margin: 0; }
+
+  /* таблиці */
+  table { width: 100%; border-collapse: collapse; font-size: 9.3pt; }
+  th, td { text-align: left; padding: 2.2mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 800; font-size: 8.5pt; color: var(--muted); background: #f6f7fb; }
+  td.y { color: var(--teal); font-weight: 800; } td.n { color: #b0402a; font-weight: 700; } td.m { color: #8a6a12; font-weight: 700; }
+  tr { break-inside: avoid; }
+
+  .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .pc { border-radius: 12px; padding: 5mm; }
+  .pc.plus { background: var(--teal-soft); } .pc.minus { background: #f7f2ee; }
+  .pc h3 { margin-bottom: 3mm; }
+  .pc li { font-size: 9.5pt; }
+
+  /* ціни */
+  .money-hero { border-radius: 16px; background: #10213f; color: #fff; padding: 8mm 8mm 7mm; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: center; }
+  .money-hero .label { color: rgba(255,255,255,.7); font-weight: 700; font-size: 10pt; }
+  .num-big { font-size: 22pt; white-space: nowrap; letter-spacing: -.02em; font-weight: 800; line-height: 1; margin: 2mm 0 1mm; color: #8fb6ff; }
+  .num-big small { font-size: 13pt; color: #fff; font-weight: 600; }
+  .money-hero p { color: rgba(255,255,255,.78); font-size: 9.5pt; margin: 0; }
+  .note { font-size: 8.5pt; color: var(--muted); }
+  .pkgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+  .pkg { border: 1.5px solid var(--line); border-radius: 14px; padding: 5mm; break-inside: avoid; display: flex; flex-direction: column; }
+  .pkg.best { border-color: var(--blue-2); background: var(--blue-soft); }
+  .pkg .badge { align-self: flex-start; font: 800 7.5pt Manrope; letter-spacing: .02em; text-transform: uppercase; color: var(--blue); background: #fff; border: 1px solid var(--blue-2); padding: 2px 8px; border-radius: 99px; margin-bottom: 2.5mm; }
+  .pkg .price { font: 700 19pt Unbounded, sans-serif; margin: 1mm 0 1mm; letter-spacing: -.02em; }
+  .pkg .price small { font: 600 9pt Manrope; color: var(--muted); display: block; margin-top: 1mm; }
+  .pkg ul { font-size: 9pt; margin-top: 2mm; }
+  .pkg .who { font-size: 9pt; color: var(--muted); margin: 0 0 1mm; }
+  .callout { border-left: 4px solid var(--blue-2); background: #f4f8fe; padding: 3.5mm 5mm; border-radius: 0 10px 10px 0; font-size: 9.8pt; }
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .steps div { counter-increment: s; font-size: 9.2pt; padding-top: 2mm; border-top: 2px solid var(--blue-2); }
+  .steps div::before { content: counter(s); font: 700 15pt Unbounded; color: var(--blue-2); display: block; margin-bottom: 1mm; }
+
+  @page { size: A4; margin: 0; }
+  @media screen { body { padding: 10mm 0; } .sheet { box-shadow: 0 2px 18px rgba(28,36,54,.08); margin-bottom: 8mm; } }
+  @media print { html, body { background: #fff; } }
+
+  /* --- Адаптив для телефона й планшета (друк і ПК не змінюються) --- */
+  @media screen and (max-width: 820px) {
+    html { background: var(--paper); }
+    body { padding: 0; font-size: 15px; line-height: 1.6; }
+    img { max-width: 100%; }
+    .doc { width: 100%; }
+    .sheet { width: auto; min-height: auto; padding: 24px 18px 64px; margin-bottom: 0; box-shadow: none; border-bottom: 10px solid var(--bg); }
+    .sheet:last-child { border-bottom: none; }
+    h2 { font-size: 22px; }
+    h3 { font-size: 16px; }
+    p, .lead { max-width: 100%; }
+    .lead { font-size: 16px; margin-bottom: 18px; }
+    .grid2, .grid3, .split, .pros-cons, .money-hero, .mods, .steps, .pkgs { grid-template-columns: 1fr !important; gap: 16px; padding: 0 !important; }
+    .money-hero { padding: 20px; border-radius: 14px; }
+    .num-big { font-size: 30px; }
+    .cover { padding: 28px 18px 36px; min-height: auto; }
+    .cover h1 { font-size: 27px; line-height: 1.1; margin: 16px 0 12px; }
+    .cover .lead { font-size: 15.5px; color: rgba(255,255,255,.85); }
+    .cover-facts { grid-template-columns: 1fr; gap: 12px; margin: 6px 0 22px; }
+    .stage { position: static; min-height: 0; display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+    .laptop { position: static; left: auto; right: auto; bottom: auto; margin: 0; }
+    .foot { position: static; left: auto; right: auto; bottom: auto; margin-top: 20px; }
+    .shot.crop img, .crop img { height: auto !important; object-fit: contain; }
+    table { font-size: 13px; }
+    th, td { padding: 8px 8px; }
+    .pkg .price { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- 1. Обкладинка -->
+<section class="sheet cover">
+  <div class="brand"><i>🔧</i> AutoService</div>
+  <h1>Увесь автосервіс в одній програмі — від запису авто до каси й зарплати</h1>
+  <p class="lead">Заказ-наряди, клієнти й автомобілі, склад запчастин, каса й борги, зарплата майстрів за виробітком, звіти для власника. Програма ставиться на комп'ютер СТО, працює без інтернету і щодня робить копію бази.</p>
+  <div class="cover-facts">
+    <div><b>5 ролей</b>власник, приймальник, майстер, комірник, касир — кожен бачить своє</div>
+    <div><b>Одна база</b>наряд → склад → каса → зарплата → звіти пов'язані між собою</div>
+    <div><b>Ваші дані</b>на вашому комп'ютері, з щоденними копіями і копією в хмару</div>
+  </div>
+  <div class="stage">
+    <div class="laptop"><img src="screens/pc-home.jpg" alt="Головна панель AutoService"></div>
+  </div>
+</section>
+
+<!-- 2. Для чого -->
+<section class="sheet">
+  <div class="kicker">Для чого</div>
+  <h2>Одна програма замість зошита, Excel і повідомлень у Viber</h2>
+  <p class="lead">AutoService зроблена саме для СТО: заказ-наряди, пости й підйомники, запчастини з резервом під наряд, відсоток майстра з кожної роботи, гарантія й інтервали ТО. Усе пов'язане — запис стає нарядом, наряд списує запчастини зі складу, оплата лягає в касу, а з робіт рахується зарплата майстра.</p>
+
+  <div class="grid2" style="margin-bottom:5mm">
+    <div>
+      <h3>Що змінюється для СТО</h3>
+      <ul>
+        <li><b>Нічого не губиться.</b> Кожне авто — це наряд зі скаргами, роботами, запчастинами й статусом на дошці.</li>
+        <li><b>Гроші під контролем.</b> Каса, борги клієнтів, витрати й виручка — видно за день, місяць, рік.</li>
+        <li><b>Зарплата рахується сама</b> — відсоток з робіт і з запчастин, оклад, премії, штрафи.</li>
+        <li><b>Склад не «тане».</b> Запчастини резервуються під наряд і списуються після видачі; видно, чого мало.</li>
+        <li><b>Клієнт повертається.</b> Уся історія авто й нагадування про ТО тримають клієнта на вашому СТО.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Кому підійде</h3>
+      <ul>
+        <li>СТО на <b>1–10 постів</b>: загальний ремонт, ТО, шиномонтаж, діагностика.</li>
+        <li>Там, де наряди й гроші зараз живуть у зошиті, Excel або «в голові майстра».</li>
+        <li>Власник хоче бачити виручку й завантаженість постів без бухгалтера поруч.</li>
+        <li>Кілька майстрів з різними відсотками.</li>
+      </ul>
+      <h3 style="margin-top:4mm">Кому менше підійде</h3>
+      <ul>
+        <li>Великі мережі СТО з десятками філій і власною бухгалтерією — потрібна серверна версія (див. «Варіанти впровадження»).</li>
+        <li>Тим, кому критично потрібен офіційний електронний документообіг і EDI з дилерами вже зараз.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="split">
+    <div class="shot crop" style="--h:58mm"><img src="screens/pc-orders.jpg" alt="Дошка заказ-нарядів"></div>
+    <div>
+      <h3>Дошка нарядів, з якої все видно</h3>
+      <p style="font-size:9.5pt;color:var(--muted)">Колонки за станом: нові, очікують запчастини, очікують погодження, в роботі, готові, видані. Видно авто, клієнта, пост, суму й майстрів. Перетягуєте картку — і статус змінюється. На головній — завантаженість постів і підйомників у реальному часі.</p>
+    </div>
+  </div>
+  <div class="foot"><span>AutoService</span><span>2</span></div>
+</section>
+
+<!-- 3. Ролі -->
+<section class="sheet">
+  <div class="kicker">Хто що робить</div>
+  <h2>Кожен бачить своє — і нічого зайвого</h2>
+  <p class="lead">Права налаштовуються для кожної ролі й кожної людини. Майстер не бачить каси й чужої зарплати, комірник працює зі складом, касир — з грошима, а власник бачить усе.</p>
+  <div class="grid2">
+    <div class="role r-owner"><h3>Власник / Адміністратор <span class="tag">усе</span></h3>
+      <ul><li>Головна: замовлення, авто в роботі, виручка, борги — за 5 секунд.</li><li>Звіти й прибуток по днях і місяцях, продуктивність майстрів.</li><li>Зарплата, прайс, команда, права, налаштування, журнал дій.</li></ul></div>
+    <div class="role r-mgr"><h3>Приймальник / Менеджер <span class="tag">прийом</span></h3>
+      <ul><li>Приймає авто: заводить наряд, скарги, фото, пост.</li><li>Узгоджує роботи й запчастини, дзвонить клієнту, пише у Viber.</li><li>Видає авто, друкує заказ-наряд і акт, приймає оплату.</li></ul></div>
+    <div class="role r-master"><h3>Майстер <span class="tag">бокс</span></h3>
+      <ul><li>Свої наряди й роботи, статус «в роботі → готово».</li><li>Відмічає виконані роботи й використані запчастини.</li><li>Бачить свій виробіток і нараховану зарплату — без чужих цифр.</li></ul></div>
+    <div class="role r-store"><h3>Комірник <span class="tag">склад</span></h3>
+      <ul><li>Залишки, надходження, резерв під наряди.</li><li>Бачить, чого «мало», формує замовлення постачальнику.</li><li>Ціни закупівлі й продажу, крос-номери, штрихкоди.</li></ul></div>
+    <div class="role r-cash" style="grid-column: span 2"><h3>Бухгалтер / Касир <span class="tag">гроші</span></h3>
+      <ul><li>Приймає оплати в потрібну касу (готівка, термінал, рахунок), веде касову зміну, оформлює повернення й витрати, бачить борги клієнтів і борги постачальникам, друкує відомість зарплати. Усе з історією операцій і без доступу до медичних налаштувань чи прав інших користувачів.</li></ul></div>
+  </div>
+  <div class="grid3" style="margin-top:5mm">
+    <div><div class="shot crop" style="--h:40mm"><img src="screens/pc-order.jpg" alt="Заказ-наряд"></div><div class="cap">Приймальник: заказ-наряд</div></div>
+    <div><div class="shot crop" style="--h:40mm"><img src="screens/pc-warehouse.jpg" alt="Склад"></div><div class="cap">Комірник: склад і резерв</div></div>
+    <div><div class="shot crop" style="--h:40mm"><img src="screens/pc-finance.jpg" alt="Каса"></div><div class="cap">Касир: каса й борги</div></div>
+  </div>
+  <div class="foot"><span>AutoService</span><span>3</span></div>
+</section>
+
+<!-- 4. Функції -->
+<section class="sheet">
+  <div class="kicker">Функціонал</div>
+  <h2>Що вміє програма</h2>
+  <div class="mods">
+    <div class="mod"><h3>Заказ-наряди</h3><p>Дошка за станами, скарги / діагноз / рекомендації, пост і підйомник, роботи з відповідальним майстром, друк наряду й акта.</p></div>
+    <div class="mod"><h3>Клієнти й автомобілі</h3><p>Картка клієнта, усі його авто з VIN і пробігом, повна історія обслуговування, борг, джерело клієнта.</p></div>
+    <div class="mod"><h3>Каталог послуг і прайс</h3><p>Нормо-години, ціни робіт, пакети ТО; відповідальний майстер і його відсоток по кожній роботі.</p></div>
+    <div class="mod"><h3>Склад і закупівлі</h3><p>Залишки, резерв під наряд, надходження, рух товарів, крос-номери, штрихкоди, ціни закупівлі й продажу.</p></div>
+    <div class="mod"><h3>Постачальники</h3><p>Довідник постачальників, борги перед ними, історія постачань і оплат.</p></div>
+    <div class="mod"><h3>Каса й фінанси</h3><p>Готівка, термінал, розрахунковий рахунок; внесення, вилучення, переказ, касова зміна, повернення.</p></div>
+    <div class="mod"><h3>Борги клієнтів</h3><p>Хто й скільки винен, з якого наряду; видно на головній і в картці клієнта.</p></div>
+    <div class="mod"><h3>Зарплата майстрів</h3><p>Відсоток з робіт і з запчастин, оклад, премії, штрафи; нараховано / виплачено; друк відомості.</p></div>
+    <div class="mod"><h3>Звіти та аналітика</h3><p>Виручка й прибуток, продуктивність майстрів, популярні послуги й запчастини, оборотність складу, джерела клієнтів. Excel, PDF, CSV.</p></div>
+    <div class="mod"><h3>Завантаженість постів</h3><p>Скільки постів зайнято просто зараз, яке авто на якому підйомнику, хто з майстрів працює.</p></div>
+    <div class="mod"><h3>Нагадування й Viber</h3><p>Нагадати клієнту про ТО й готовність авто; повідомлення у Viber прямо з наряду; Telegram-сповіщення.</p></div>
+    <div class="mod"><h3>Ролі, права, журнал дій</h3><p>Готові ролі з наборами прав, фінансовий пароль, журнал: хто що відкривав і змінював.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:4mm">
+    <div class="shot crop" style="--h:40mm"><img src="screens/pc-salary.jpg" alt="Зарплата майстрів"></div>
+    <div class="shot crop" style="--h:40mm"><img src="screens/pc-reports.jpg" alt="Звіти та аналітика"></div>
+  </div>
+  <div class="foot"><span>AutoService</span><span>4</span></div>
+</section>
+
+<!-- 5. Заказ-наряд -->
+<section class="sheet">
+  <div class="kicker">Серце програми</div>
+  <h2>Заказ-наряд зв'язує роботи, склад, касу й зарплату</h2>
+  <p class="lead">Один наряд — і далі все рахується саме: майстер бачить роботу, запчастини резервуються зі складу, клієнт отримує суму, каса приймає оплату, а з виробітку нараховується зарплата.</p>
+  <div class="shot crop" style="margin-bottom:4mm;--h:92mm"><img src="screens/pc-order.jpg" alt="Картка заказ-наряду"></div>
+  <div class="grid2">
+    <div>
+      <h3>Що в наряді</h3>
+      <ul style="font-size:9.5pt">
+        <li><b>Клієнт і авто</b>: контакти, VIN, пробіг, плановий час готовності, пост.</li>
+        <li><b>Скарги → діагноз → рекомендації</b>: усе фіксується в картці авто.</li>
+        <li><b>Роботи майстра</b> з прайсу, з відповідальним майстром і його <b>часткою</b>.</li>
+        <li><b>Запчастини й матеріали</b> зі складу — з резервом і списанням.</li>
+        <li><b>Друк заказ-наряду й акта</b>, повідомлення клієнту у Viber.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Що відбувається саме</h3>
+      <ul style="font-size:9.5pt">
+        <li>Статуси ведуть наряд по дошці: <b>нові → в роботі → готові → видані</b>.</li>
+        <li>Запчастини <b>списуються зі складу</b> і зменшують залишок.</li>
+        <li>Оплата потрапляє в <b>касу</b>, несплачене стає <b>боргом</b> клієнта.</li>
+        <li>З робіт і запчастин рахується <b>зарплата майстра</b>.</li>
+        <li>Наряд лягає в <b>історію авто</b> й у <b>звіти</b> власника.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:5mm">
+    <div class="shot"><img style="height:30mm;object-fit:cover;object-position:top" src="screens/pc-orders.jpg" alt="Дошка нарядів"></div>
+    <div class="shot"><img style="height:30mm;object-fit:cover;object-position:top" src="screens/pc-warehouse.jpg" alt="Склад"></div>
+    <div class="shot"><img style="height:30mm;object-fit:cover;object-position:top" src="screens/pc-client.jpg" alt="Історія авто клієнта"></div>
+  </div>
+  <div class="foot"><span>AutoService</span><span>5</span></div>
+</section>
+
+<!-- 6. Безпека + переваги/мінуси -->
+<section class="sheet">
+  <div class="kicker">Надійність і дані</div>
+  <h2>Ваші дані у вас — і їх важко втратити</h2>
+  <div class="grid3" style="margin-bottom:8mm;font-size:9.3pt">
+    <div><h3>Щоденні копії</h3>База копіюється щодня о 19:00, при закритті програми і перед кожним оновленням. Зберігаються копії за кілька днів.</div>
+    <div><h3>Друга копія в хмару</h3>Кожна копія ще й записується в OneDrive, Google Drive або на флешку — якщо зламається диск, дані лишаються.</div>
+    <div><h3>Ролі й фінансовий пароль</h3>Кожна роль бачить лише своє; каса, зарплата й борги можна закрити окремим паролем від сторонніх очей.</div>
+    <div><h3>Журнал дій</h3>Хто що відкривав, змінював і видаляв — записується. Видно, хто правив наряд чи касу.</div>
+    <div><h3>Працює без інтернету</h3>Програма стоїть на вашому комп'ютері й працює, навіть коли інтернет зник. Нічого не «відвалиться».</div>
+    <div><h3>Авто-оновлення</h3>Програма сама перевіряє оновлення і ставить їх однією кнопкою — з копією бази перед кожним.</div>
+  </div>
+
+  <div class="kicker">Чесно</div>
+  <h2>Переваги і мінуси</h2>
+  <div class="pros-cons">
+    <div class="pc plus"><h3>Переваги</h3><ul>
+      <li><b>Зроблена під ваше СТО</b> — і далі змінюється під вас, а не під тисячу інших клієнтів.</li>
+      <li><b>Одноразова покупка</b> для локальної версії — без обов'язкової щомісячної підписки.</li>
+      <li><b>Дані ваші</b>: на вашому комп'ютері, з копією в хмару, повне вивантаження в Excel.</li>
+      <li><b>Усе пов'язане</b>: наряд → склад → каса → зарплата → звіти в одній базі.</li>
+      <li>Працює офлайн; сучасний світлий інтерфейс, світла й темна теми.</li>
+      <li>Пряма розмова з розробником: зміни — за дні, не «в наступному релізі».</li>
+    </ul></div>
+    <div class="pc minus"><h3>Мінуси й обмеження</h3><ul>
+      <li><b>Локальна версія — на одному комп'ютері СТО.</b> Для кількох точок чи кількох адміністраторів одночасно потрібна серверна версія.</li>
+      <li><b>Немає онлайн-запису</b> з сайту — можна додати.</li>
+      <li><b>Підтримує одна людина</b>, а не компанія зі штатом. Код і дані лишаються у вас, тож програму може підхопити інший розробник.</li>
+      <li>Нова програма: перші тижні — період, коли знаходяться дрібниці під ваші процеси.</li>
+      <li>Для серверної / хмарної версії сервер оплачується окремо (див. «Варіанти впровадження»).</li>
+    </ul></div>
+  </div>
+  <div class="foot"><span>AutoService</span><span>6</span></div>
+</section>
+
+<!-- 7. Порівняння -->
+<section class="sheet">
+  <div class="kicker">Порівняння</div>
+  <h2>AutoService і хмарні сервіси для СТО</h2>
+  <p class="lead">Популярні хмарні програми для сервісів і СТО (RemOnline, Gincore та подібні) — зручний орієнтир. Вони працюють за щомісячну оплату, зазвичай за кожного користувача. Нижче — чесне порівняння підходів, а не окремих функцій.</p>
+  <table>
+    <thead><tr><th style="width:34%">Що</th><th style="width:33%">AutoService</th><th>Типова хмарна SaaS</th></tr></thead>
+    <tbody>
+      <tr><td>Модель оплати</td><td class="y">Одноразово (локальна) або підписка — на вибір</td><td class="m">Щомісяця, часто за кожного користувача</td></tr>
+      <tr><td>Де дані</td><td class="y">Ваш комп'ютер / ваш сервер, вивантаження в Excel</td><td class="m">Сервери сервісу</td></tr>
+      <tr><td>Робота без інтернету</td><td class="y">Так (локальна версія)</td><td class="n">Ні, потрібен інтернет</td></tr>
+      <tr><td>Наряди, склад, каса, зарплата, звіти</td><td class="y">Є</td><td class="y">Є</td></tr>
+      <tr><td>Відсоток майстра з робіт і запчастин</td><td class="y">Є, рахується з наряду</td><td class="m">Залежить від сервісу</td></tr>
+      <tr><td>Зміни під ваше СТО</td><td class="y">Так, напряму з розробником</td><td class="n">Як у всіх клієнтів</td></tr>
+      <tr><td>Кілька точок / багато користувачів одночасно</td><td class="m">Серверна версія</td><td class="y">Є з коробки</td></tr>
+      <tr><td>Онлайн-запис із сайту, мобільний застосунок у маркеті</td><td class="n">Поки ні</td><td class="y">Часто є</td></tr>
+      <tr><td>Підтримка</td><td class="m">Розробник (1 людина), швидко й напряму</td><td class="y">Компанія зі штатом</td></tr>
+    </tbody>
+  </table>
+  <div class="callout" style="margin-top:6mm"><b>Коротко:</b> хмарні SaaS — зрілі сервіси «для всіх» з оплатою щомісяця і даними в себе. AutoService — ваша власна програма: одноразова покупка для локальної версії, дані у вас, робота офлайн і зміни напряму під ваше СТО.</div>
+  <div class="foot"><span>AutoService</span><span>7</span></div>
+</section>
+
+<!-- 8. Варіанти впровадження -->
+<section class="sheet">
+  <div class="kicker">Варіанти</div>
+  <h2>Три варіанти — вибір за вами</h2>
+  <p class="lead">Головне — щоб програма була вашою і працювала так, як зручно вашому СТО. Є кілька способів її запустити: від простої локальної версії на одному комп'ютері до серверної для мережі. Конкретну вартість узгоджуємо окремо під ваше СТО.</p>
+
+  <div class="pkgs">
+    <div class="pkg best">
+      <div class="badge">Найпопулярніше</div>
+      <div class="who">Для СТО на 1–10 постів</div>
+      <h3>Локальна версія</h3>
+      <ul>
+        <li>Повна програма на комп'ютері СТО.</li>
+        <li><b>Жодних щомісячних платежів.</b></li>
+        <li>Щоденні копії + копія в хмару (OneDrive).</li>
+        <li>Оновлення однією кнопкою.</li>
+        <li>1–2 тижні доопрацювань під вас — безкоштовно.</li>
+      </ul>
+    </div>
+    <div class="pkg">
+      <div class="who">Для мережі / кількох точок</div>
+      <h3>Серверна версія</h3>
+      <ul>
+        <li>Кілька робочих місць і точок одночасно.</li>
+        <li>Дані на <b>вашому сервері</b> — ви платите за нього напряму постачальнику.</li>
+        <li>Доступ із будь-якого комп'ютера СТО.</li>
+        <li>Та сама програма, ролі й права.</li>
+      </ul>
+    </div>
+    <div class="pkg">
+      <div class="who">Якщо не хочете клопоту із сервером</div>
+      <h3>Підписка</h3>
+      <ul>
+        <li>Серверна версія на <b>моєму</b> сервері.</li>
+        <li>Сервер, копії й оновлення — моя турбота.</li>
+        <li>Нічого не налаштовуєте самі.</li>
+        <li>Можна почати з підписки й перейти на покупку.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="money-hero" style="margin-top:6mm">
+    <div>
+      <div class="label">Моя фішка</div>
+      <div class="num-big">Купуєте раз <small>— далі платите тільки за сервер, напряму</small></div>
+      <p>Ви не прив'язані до мене щомісячним рахунком. Купуєте програму з ліцензією один раз, а за сервер (якщо він потрібен) платите зі своєї картки прямо постачальнику. Хочете спокою — берете підписку. Вибір завжди за вами.</p>
+    </div>
+    <div>
+      <h3 style="color:#fff">Що входить у будь-який варіант</h3>
+      <ul style="font-size:9.3pt;color:rgba(255,255,255,.85)">
+        <li>Перенесення вашого прайсу, майстрів і залишків складу.</li>
+        <li>Імпорт клієнтів і авто з Excel, якщо є.</li>
+        <li>Навчання команди (30–40 хв на роль).</li>
+        <li>Перший тиждень — на зв'язку щодня; дрібні доопрацювання під вас.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note" style="margin-top:3mm">Вартість узгоджуємо окремо під ваше СТО — мета зробити її посильною, щоб у вас з'явилась програма, а в мене — задоволений клієнт, який порадить мене далі.</p>
+  <div class="foot"><span>AutoService</span><span>8</span></div>
+</section>
+
+<!-- 9. Підсумок -->
+<section class="sheet">
+  <div class="kicker">Підсумок</div>
+  <h2>За кілька днів СТО працює в AutoService</h2>
+  <p class="lead">Ваша власна програма: наряди, склад, каса, зарплата й звіти вже всередині — і розробник, який доробляє її під ваше СТО.</p>
+  <h3 style="margin-top:8mm">Як запускаємо</h3>
+  <div class="steps">
+    <div><b>Встановлення</b><br>Ставлю програму на комп'ютер СТО, налаштовую копії й копію в хмару. Пів дня.</div>
+    <div><b>Дані СТО</b><br>Прайс, майстри й відсотки, пости, залишки складу; імпорт клієнтів і авто з Excel. 1–2 дні.</div>
+    <div><b>Ролі й каса</b><br>Користувачі, права, фінансовий пароль, каси й способи оплати. Viber / Telegram — за бажанням.</div>
+    <div><b>Навчання</b><br>По 30–40 хв для приймальника, майстрів і касира; перший тиждень — на зв'язку щодня.</div>
+  </div>
+
+  <div class="callout" style="margin-top:8mm">
+    <b>Наступний крок.</b> Подивіться демо (посилання дам окремо) — усі екрани в цьому документі справжні, з тестового СТО. Якщо підходить — встановлюємо, і за кілька днів ваше СТО працює в AutoService.
+  </div>
+  <div class="shot crop" style="margin-top:8mm;--h:104mm"><img src="screens/pc-backups.jpg" alt="Копії й оновлення"></div>
+  <div class="foot"><span>AutoService</span><span>9</span></div>
+</section>
+
+</div>
+</body>
+</html>
